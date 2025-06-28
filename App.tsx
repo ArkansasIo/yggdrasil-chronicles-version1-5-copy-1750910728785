@@ -4,6 +4,7 @@ import { StyleSheet } from 'react-native';
 import { SafeAreaProvider } from "react-native-safe-area-context"
 import { Toaster } from 'sonner-native';
 import HomeScreen from "./screens/HomeScreen"
+import CharacterStatsScreen from "./screens/CharacterStatsScreen"
 
 // Define the navigation types
 export type RootStackParamList = {
@@ -105,9 +106,10 @@ function RootStack() {
       <Stack.Screen name="Home" component={HomeScreen} />
       
       {/* Character screens */}
+      <Stack.Screen name="CharacterStats" component={CharacterStatsScreen} />
+      
       {/* These screens would be implemented in a complete game */}
       {/* 
-      <Stack.Screen name="CharacterStats" component={CharacterStatsScreen} />
       <Stack.Screen name="CharacterEquipment" component={CharacterEquipmentScreen} />
       <Stack.Screen name="CharacterSkills" component={CharacterSkillsScreen} />
       <Stack.Screen name="CharacterInventory" component={CharacterInventoryScreen} />
