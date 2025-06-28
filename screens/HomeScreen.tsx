@@ -282,8 +282,20 @@ export default function HomeScreen() {
       
       // Navigate to the appropriate screen
       try {
-        navigation.navigate(submenu.id as keyof RootStackParamList);
-        toast.success(`Navigating to ${submenu.title}`);
+        // Check if the screen exists in the navigation stack
+        const availableScreens = [
+          'Home', 'CharacterStats', 'CharacterEquipment', 'CharacterSkills',
+          'CharacterInventory', 'CharacterStatus', 'CharacterLeveling',
+          'CharacterClasses', 'CharacterRaces', 'CharacterSubclasses',
+          'CharacterCustomization', 'CharacterLoadouts'
+        ];
+        
+        if (availableScreens.includes(submenu.id)) {
+          navigation.navigate(submenu.id as keyof RootStackParamList);
+          toast.success(`Navigating to ${submenu.title}`);
+        } else {
+          toast.error('This feature is not yet implemented');
+        }
       } catch (error) {
         toast.error('This feature is not yet implemented');
       }
@@ -476,7 +488,7 @@ export default function HomeScreen() {
         <View style={styles.header}>
           <Text style={styles.title}>YGGDRASIL CHRONICLES</Text>
           <Text style={styles.subtitle}>THE SHATTERED REALMS</Text>
-                    <Text style={styles.subtitle}>Verson 1.5.0</Text>
+          <Text style={styles.subtitle}>Version 1.5.0</Text>
 
           
           {/* Character summary bar */}
@@ -532,7 +544,7 @@ export default function HomeScreen() {
                 ]} 
                 onPress={() => handleMenuPress(menu.id)}
               >
-                <Ionicons name={menu.icon} size={24} color="#D4AF37" style={styles.menuIcon} />
+                <Ionicons name={menu.icon as any} size={24} color="#D4AF37" style={styles.menuIcon} />
                 <Text style={styles.menuText}>{menu.title}</Text>
                 <Ionicons 
                   name={activeMenu === menu.id ? 'chevron-up' : 'chevron-down'} 
@@ -556,7 +568,7 @@ export default function HomeScreen() {
                       delayLongPress={500}
                     >
                       <Ionicons 
-                        name={submenu.icon} 
+                        name={submenu.icon as any} 
                         size={18} 
                         color={SAMPLE_PLAYER.level < submenu.level ? "#666" : "#A89968"} 
                         style={styles.submenuIcon} 
@@ -691,15 +703,16 @@ const styles = StyleSheet.create({
   },
   characterLevelBadge: {
     backgroundColor: '#D4AF37',
-    borderRadius: 10,
-    width: 20,
-    height: 20,
+    borderRadius: 15,
+    width: 30,
+    height: 30,
     justifyContent: 'center',
     alignItems: 'center',
+    margin: 5,
   },
   characterLevelText: {
     color: '#000',
-    fontSize: 12,
+    fontSize: 16,
     fontWeight: 'bold',
   },
   characterSummary: {
