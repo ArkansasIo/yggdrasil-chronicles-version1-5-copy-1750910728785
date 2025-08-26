@@ -186,23 +186,36 @@ export const GameProvider = ({ children }: GameProviderProps) => {
   
   // Initialize game data
   useEffect(() => {
-    // Load game data on startup
-    loadGame();
+    const initializeGame = async () => {
+      try {
+        // Initialize with some sample data first
+        initializeGameData();
 
-    // This would typically load from an API or local storage
-    // For now, we'll just set up some initial state
-    setActiveRegion(WorldRegion.LIMGRAVE);
-    setDifficulty(DifficultyMode.NORMAL);
+        // This would typically load from an API or local storage
+        // For now, we'll just set up some initial state
+        setActiveRegion(WorldRegion.LIMGRAVE);
+        setDifficulty(DifficultyMode.NORMAL);
 
-    // Initialize with some sample data
-    initializeGameData();
+        // Load game data on startup (async)
+        await loadGame();
+      } catch (error) {
+        console.error('Game initialization failed:', error);
+        setGameMessage('Failed to initialize game data');
+      }
+    };
+
+    initializeGame();
   }, []);
 
   // Auto-save functionality
   useEffect(() => {
     if (autoSaveEnabled && player) {
-      const autoSaveInterval = setInterval(() => {
-        saveGame(true);
+      const autoSaveInterval = setInterval(async () => {
+        try {
+          await saveGame(true);
+        } catch (error) {
+          console.error('Auto-save failed:', error);
+        }
       }, 60000); // Auto-save every minute
 
       return () => clearInterval(autoSaveInterval);
