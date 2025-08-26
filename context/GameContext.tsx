@@ -227,7 +227,12 @@ export const GameProvider = ({ children }: GameProviderProps) => {
     try {
       // This would be replaced with actual API calls or data loading
       console.log('Initializing game data...');
-    
+
+      // Verify required types are available
+      if (!DungeonType || !WorldRegion || !Covenant) {
+        throw new Error('Required game types are not properly imported');
+      }
+
     // Sample world bosses
     const sampleWorldBosses: WorldBoss[] = [
       {
