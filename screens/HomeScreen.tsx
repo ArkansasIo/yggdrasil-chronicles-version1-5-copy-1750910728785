@@ -625,7 +625,7 @@ export default function HomeScreen() {
         
         {/* Main menu */}
         <ScrollView style={styles.menuContainer}>
-          {MAIN_MENUS && MAIN_MENUS.map((menu) => (
+          {(MAIN_MENUS && MAIN_MENUS.length > 0) ? MAIN_MENUS.map((menu) => (
             <View key={menu.id} style={styles.menuSection}>
               <TouchableOpacity 
                 style={[
@@ -690,7 +690,13 @@ export default function HomeScreen() {
                 </View>
               )}
             </View>
-          ))}
+          )) : (
+            <View style={styles.centerContainer}>
+              <Text style={styles.errorText}>
+                Menu data unavailable. Please restart the app.
+              </Text>
+            </View>
+          )}
         </ScrollView>
         
         {/* Footer with server info and action buttons */}
