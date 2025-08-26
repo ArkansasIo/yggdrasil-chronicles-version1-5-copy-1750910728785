@@ -519,9 +519,10 @@ export const GameProvider = ({ children }: GameProviderProps) => {
     }
 
     setIsLoading(true);
-    
-    // This would typically involve an API call
-    // For now, we'll just create a character object locally
+
+    try {
+      // This would typically involve an API call
+      // For now, we'll just create a character object locally
     
     // Default stats based on class
     let baseStats: PlayerStats = {
@@ -628,9 +629,14 @@ export const GameProvider = ({ children }: GameProviderProps) => {
       playTime: 0,
     };
     
-    setPlayer(newCharacter);
-    setGameMessage(`Character ${name} created successfully!`);
-    setIsLoading(false);
+      setPlayer(newCharacter);
+      setGameMessage(`Character ${name} created successfully!`);
+    } catch (error) {
+      console.error('Character creation failed:', error);
+      setGameMessage('Failed to create character. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
   };
   
   // Update player stats
