@@ -379,7 +379,7 @@ export default function HomeScreen() {
                 <View style={styles.statsContainer}>
                   <Text style={styles.sectionTitle}>Attributes</Text>
                   <View style={styles.statsGrid}>
-                    {Object.entries(player.stats).map(([stat, value]) => (
+                    {player.stats && Object.entries(player.stats).map(([stat, value]) => (
                       <View key={stat} style={styles.statItem}>
                         <Text style={styles.statName}>{stat.charAt(0).toUpperCase() + stat.slice(1)}</Text>
                         <Text style={styles.statValue}>{value}</Text>
@@ -396,7 +396,7 @@ export default function HomeScreen() {
 
                 {/* Active quests */}
                 <View style={styles.questsContainer}>
-                  <Text style={styles.sectionTitle}>Active Quests: {activeQuests.length}</Text>
+                  <Text style={styles.sectionTitle}>Active Quests: {activeQuests?.length || 0}</Text>
                   <TouchableOpacity style={styles.viewAllButton}>
                     <Text style={styles.viewAllText}>View All</Text>
                   </TouchableOpacity>
@@ -440,7 +440,7 @@ export default function HomeScreen() {
           </View>
           
           <ScrollView style={styles.difficultyModalContent}>
-            {DIFFICULTY_MODES.map((difficultyMode) => (
+            {DIFFICULTY_MODES && DIFFICULTY_MODES.map((difficultyMode) => (
               <TouchableOpacity
                 key={difficultyMode.mode}
                 style={[
@@ -519,9 +519,9 @@ export default function HomeScreen() {
               </View>
 
               <View style={styles.characterNotifications}>
-                {activeQuests.length > 0 && (
+                {activeQuests && activeQuests.length > 0 && (
                   <View style={styles.notificationBadge}>
-                    <Text style={styles.notificationText}>{activeQuests.length}</Text>
+                    <Text style={styles.notificationText}>{activeQuests?.length || 0}</Text>
                   </View>
                 )}
                 <Ionicons name="chevron-forward" size={20} color="#D4AF37" />
@@ -586,13 +586,13 @@ export default function HomeScreen() {
               
               {activeMenu === menu.id && (
                 <View style={styles.submenuContainer}>
-                  {menu.submenus.map((submenu) => (
+                  {menu.submenus && menu.submenus.map((submenu) => (
                     <Pressable 
                       key={submenu.id}
                       style={({ pressed }) => [
                         styles.submenuItem,
                         pressed && styles.submenuPressed,
-                        SAMPLE_PLAYER.level < submenu.level && styles.submenuLocked
+                        (!player || player.progress.level < submenu.level) && styles.submenuLocked
                       ]}
                       onPress={() => handleSubmenuPress(menu.id, submenu)}
                       onLongPress={() => handleLongPress(submenu.id)}
@@ -601,20 +601,20 @@ export default function HomeScreen() {
                       <Ionicons 
                         name={submenu.icon as any} 
                         size={18} 
-                        color={SAMPLE_PLAYER.level < submenu.level ? "#666" : "#A89968"} 
+                        color={(!player || player.progress.level < submenu.level) ? "#666" : "#A89968"} 
                         style={styles.submenuIcon} 
                       />
                       <View style={styles.submenuTextContainer}>
                         <Text 
                           style={[
                             styles.submenuText,
-                            SAMPLE_PLAYER.level < submenu.level && styles.submenuTextLocked
+                            (!player || player.progress.level < submenu.level) && styles.submenuTextLocked
                           ]}
                         >
                           {submenu.title}
                         </Text>
                         
-                        {SAMPLE_PLAYER.level < submenu.level && (
+                        {(!player || player.progress.level < submenu.level) && (
                           <Text style={styles.levelRequirement}>Requires Level {submenu.level}</Text>
                         )}
                       </View>
