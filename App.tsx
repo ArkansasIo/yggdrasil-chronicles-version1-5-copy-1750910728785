@@ -4,6 +4,7 @@ import { StyleSheet } from 'react-native';
 import { SafeAreaProvider } from "react-native-safe-area-context"
 import { Toaster } from 'sonner-native';
 import { GameProvider } from './context/GameContext';
+import ErrorBoundary from './components/ErrorBoundary';
 
 // Import existing screens
 import HomeScreen from "./screens/HomeScreen"
@@ -292,14 +293,16 @@ function RootStack() {
 
 export default function App() {
   return (
-    <SafeAreaProvider style={styles.container}>
-      <GameProvider>
-        <Toaster />
-        <NavigationContainer>
-          <RootStack />
-        </NavigationContainer>
-      </GameProvider>
-    </SafeAreaProvider>
+    <ErrorBoundary>
+      <SafeAreaProvider style={styles.container}>
+        <GameProvider>
+          <Toaster />
+          <NavigationContainer>
+            <RootStack />
+          </NavigationContainer>
+        </GameProvider>
+      </SafeAreaProvider>
+    </ErrorBoundary>
   );
 }
 
