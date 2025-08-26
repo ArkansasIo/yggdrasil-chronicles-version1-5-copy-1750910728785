@@ -312,18 +312,28 @@ export default function HomeScreen() {
   
   // Handle difficulty change
   const changeDifficulty = (newDifficulty: DifficultyMode) => {
-    setDifficulty(newDifficulty);
-    setShowDifficultyModal(false);
-    toast.success(`Difficulty changed to ${newDifficulty}`);
+    try {
+      setDifficulty(newDifficulty);
+      setShowDifficultyModal(false);
+      toast.success(`Difficulty changed to ${newDifficulty}`);
+    } catch (error) {
+      console.error('Difficulty change error:', error);
+      toast.error('Failed to change difficulty. Please try again.');
+    }
   };
   
   // Handle save game
-  const handleSaveGame = () => {
-    if (!player) {
-      toast.error('No character to save');
-      return;
+  const handleSaveGame = async () => {
+    try {
+      if (!player) {
+        toast.error('No character to save');
+        return;
+      }
+      await saveGame(false);
+    } catch (error) {
+      console.error('Save game error:', error);
+      toast.error('Failed to save game. Please try again.');
     }
-    saveGame(false);
   };
   
   // Render resource bar
