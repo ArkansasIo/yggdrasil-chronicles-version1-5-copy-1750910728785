@@ -258,43 +258,50 @@ export default function HomeScreen() {
   
   // Handle submenu navigation
   const handleSubmenuPress = (menuId: string, submenu: { id: string, title: string, level: number }) => {
-    // Check if player exists and meets level requirement
-    if (!player) {
-      toast.error('No character created. Please create a character first.');
-      return;
-    }
-
-    if (player.progress.level < submenu.level) {
-      toast.error(`Requires level ${submenu.level} to access ${submenu.title}`);
-      return;
-    }
-    
-    setIsLoading(true);
-    
-    // Simulate loading
-    setTimeout(() => {
-      setIsLoading(false);
-      
-      // Navigate to the appropriate screen
-      try {
-        // Check if the screen exists in the navigation stack
-        const availableScreens = [
-          'Home', 'CharacterStats', 'CharacterEquipment', 'CharacterSkills',
-          'CharacterInventory', 'CharacterStatus', 'CharacterLeveling',
-          'CharacterClasses', 'CharacterRaces', 'CharacterSubclasses',
-          'CharacterCustomization', 'CharacterLoadouts'
-        ];
-        
-        if (availableScreens.includes(submenu.id)) {
-          navigation.navigate(submenu.id as keyof RootStackParamList);
-          toast.success(`Navigating to ${submenu.title}`);
-        } else {
-          toast.error('This feature is not yet implemented');
-        }
-      } catch (error) {
-        toast.error('This feature is not yet implemented');
+    try {
+      // Check if player exists and meets level requirement
+      if (!player) {
+        toast.error('No character created. Please create a character first.');
+        return;
       }
-    }, 500);
+
+      if (!player.progress || player.progress.level < submenu.level) {
+        toast.error(`Requires level ${submenu.level} to access ${submenu.title}`);
+        return;
+      }
+
+      setIsLoading(true);
+
+      // Simulate loading
+      setTimeout(() => {
+        setIsLoading(false);
+
+        // Navigate to the appropriate screen
+        try {
+          // Check if the screen exists in the navigation stack
+          const availableScreens = [
+            'Home', 'CharacterStats', 'CharacterEquipment', 'CharacterSkills',
+            'CharacterInventory', 'CharacterStatus', 'CharacterLeveling',
+            'CharacterClasses', 'CharacterRaces', 'CharacterSubclasses',
+            'CharacterCustomization', 'CharacterLoadouts'
+          ];
+
+          if (availableScreens.includes(submenu.id)) {
+            navigation.navigate(submenu.id as keyof RootStackParamList);
+            toast.success(`Navigating to ${submenu.title}`);
+          } else {
+            toast.error('This feature is not yet implemented');
+          }
+        } catch (error) {
+          console.error('Navigation error:', error);
+          toast.error('Navigation failed. Please try again.');
+        }
+      }, 500);
+    } catch (error) {
+      console.error('Submenu press error:', error);
+      toast.error('An error occurred. Please try again.');
+      setIsLoading(false);
+    }
   };
   
   // Handle long press for tooltips
