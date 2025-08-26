@@ -513,6 +513,11 @@ export const GameProvider = ({ children }: GameProviderProps) => {
   
   // Character creation
   const createCharacter = (name: string, race: CharacterRace, characterClass: CharacterClass) => {
+    if (!name || !race || !characterClass) {
+      setGameMessage('Invalid character data provided');
+      return;
+    }
+
     setIsLoading(true);
     
     // This would typically involve an API call
