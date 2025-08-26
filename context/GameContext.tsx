@@ -223,8 +223,9 @@ export const GameProvider = ({ children }: GameProviderProps) => {
   }, [autoSaveEnabled, player]);
   
   const initializeGameData = () => {
-    // This would be replaced with actual API calls or data loading
-    console.log('Initializing game data...');
+    try {
+      // This would be replaced with actual API calls or data loading
+      console.log('Initializing game data...');
     
     // Sample world bosses
     const sampleWorldBosses: WorldBoss[] = [
@@ -504,6 +505,10 @@ export const GameProvider = ({ children }: GameProviderProps) => {
     };
     
     setTower(sampleTower);
+    } catch (error) {
+      console.error('Failed to initialize game data:', error);
+      setGameMessage('Failed to initialize game data. Please restart the app.');
+    }
   };
   
   // Character creation
