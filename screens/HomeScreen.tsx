@@ -1237,4 +1237,10 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: 'bold',
   },
+  errorText: {
+    color: '#c02d28',
+    fontSize: 16,
+    textAlign: 'center',
+    marginTop: 20,
+  },
 });
