@@ -641,7 +641,10 @@ export const GameProvider = ({ children }: GameProviderProps) => {
   
   // Update player stats
   const updatePlayerStats = (stats: Partial<PlayerStats>) => {
-    if (!player) return;
+    if (!player || !stats) {
+      console.warn('updatePlayerStats called with invalid parameters');
+      return;
+    }
     
     setPlayer({
       ...player,
@@ -654,7 +657,10 @@ export const GameProvider = ({ children }: GameProviderProps) => {
   
   // Update player resources
   const updatePlayerResources = (resources: Partial<PlayerResources>) => {
-    if (!player) return;
+    if (!player || !resources) {
+      console.warn('updatePlayerResources called with invalid parameters');
+      return;
+    }
     
     setPlayer({
       ...player,
