@@ -226,7 +226,16 @@ export default function HomeScreen() {
     isLoading: contextLoading = false,
     gameMessage = null
   } = gameContext || {};
-  
+
+  // Early return if gameContext is not available
+  if (!gameContext) {
+    return (
+      <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
+        <Text style={styles.loadingText}>Loading game...</Text>
+      </View>
+    );
+  }
+
   // Simulate auto-save
   useEffect(() => {
     if (autoSaveEnabled) {
@@ -569,7 +578,7 @@ export default function HomeScreen() {
         
         {/* Main menu */}
         <ScrollView style={styles.menuContainer}>
-          {MAIN_MENUS.map((menu) => (
+          {MAIN_MENUS && MAIN_MENUS.map((menu) => (
             <View key={menu.id} style={styles.menuSection}>
               <TouchableOpacity 
                 style={[
