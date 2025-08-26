@@ -4,14 +4,17 @@ import { useNavigation } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useGameContext } from '../context/GameContext';
+import { WorldRegion } from '../types/gameTypes';
+import { toast } from 'sonner-native';
 
-// Map locations data
+// Map locations data - this could be moved to GameContext in a full implementation
 const MAP_LOCATIONS = [
   {
     id: 'limgrave',
     name: 'Limgrave',
     description: 'The starting area of the Lands Between, featuring lush fields and the ruins of a once-great civilization.',
-    discovered: true,
+    discovered: true, // Always discovered as starting region
     points: [
       { id: 'church_elleh', name: 'Church of Elleh', type: 'site_of_grace', x: 120, y: 180, discovered: true },
       { id: 'stormveil', name: 'Stormveil Castle', type: 'legacy_dungeon', x: 180, y: 100, discovered: true },
@@ -23,7 +26,7 @@ const MAP_LOCATIONS = [
     id: 'liurnia',
     name: 'Liurnia of the Lakes',
     description: 'A vast lake region dominated by the Academy of Raya Lucaria, home to sorcerers and scholars.',
-    discovered: true,
+    discovered: false, // Will be checked dynamically
     points: [
       { id: 'academy_gate', name: 'Academy Gate Town', type: 'site_of_grace', x: 280, y: 120, discovered: true },
       { id: 'raya_lucaria', name: 'Raya Lucaria Academy', type: 'legacy_dungeon', x: 320, y: 80, discovered: true },
@@ -35,7 +38,7 @@ const MAP_LOCATIONS = [
     id: 'caelid',
     name: 'Caelid',
     description: 'A region corrupted by scarlet rot, featuring a crimson sky and twisted landscapes.',
-    discovered: true,
+    discovered: false, // Will be checked dynamically
     points: [
       { id: 'sellia', name: 'Sellia, Town of Sorcery', type: 'settlement', x: 420, y: 200, discovered: true },
       { id: 'redmane_castle', name: 'Redmane Castle', type: 'legacy_dungeon', x: 480, y: 240, discovered: false },
@@ -81,17 +84,41 @@ const POI_ICONS = {
 
 export default function WorldMapScreen() {
   const navigation = useNavigation();
+  const { player, activeRegion, setActiveRegion, worldBosses } = useGameContext();
   const [selectedRegion, setSelectedRegion] = useState('limgrave');
   const [selectedPoint, setSelectedPoint] = useState(null);
   const [mapMode, setMapMode] = useState('regions'); // 'regions' or 'detailed'
   const mapScale = useRef(new Animated.Value(1)).current;
   const mapTranslateX = useRef(new Animated.Value(0)).current;
   const mapTranslateY = useRef(new Animated.Value(0)).current;
+
+  // Check if region is discovered by player
+  const isRegionDiscovered = (regionId: string) => {
+    if (!player) return false;
+    const regionMap = {
+      'limgrave': WorldRegion.LIMGRAVE,
+      'liurnia': WorldRegion.LIURNIA,
+      'caelid': WorldRegion.CAELID,
+      'altus': WorldRegion.ALTUS_PLATEAU,
+      'mountaintops': WorldRegion.MOUNTAINTOPS,
+    };
+    return player.progress.discoveredRegions.includes(regionMap[regionId]);
+  };
   
   const handleRegionSelect = (regionId) => {
+    if (!player) {
+      toast.error('No character selected');
+      return;
+    }
+
+    if (!isRegionDiscovered(regionId)) {
+      toast.error('Region not yet discovered');
+      return;
+    }
+
     setSelectedRegion(regionId);
     setSelectedPoint(null);
-    
+
     if (mapMode === 'regions') {
       setMapMode('detailed');
       Animated.parallel([
@@ -142,13 +169,33 @@ export default function WorldMapScreen() {
   };
   
   const handleFastTravel = () => {
-    // In a real app, this would navigate to the location
-    console.log(`Fast traveling to ${selectedPoint.name}`);
+    if (!player) {
+      toast.error('No character selected');
+      return;
+    }
+
+    if (!selectedPoint) return;
+
+    // Map the region to the correct WorldRegion enum
+    const regionMap = {
+      'limgrave': WorldRegion.LIMGRAVE,
+      'liurnia': WorldRegion.LIURNIA,
+      'caelid': WorldRegion.CAELID,
+      'altus': WorldRegion.ALTUS_PLATEAU,
+      'mountaintops': WorldRegion.MOUNTAINTOPS,
+    };
+
+    const newRegion = regionMap[selectedRegion];
+    if (newRegion) {
+      setActiveRegion(newRegion);
+      toast.success(`Fast traveled to ${selectedPoint.name}`);
+    }
   };
   
   const renderRegionMarker = (region) => {
     const regionData = MAP_LOCATIONS.find(r => r.id === region.id);
-    
+    const isDiscovered = region.id === 'limgrave' || isRegionDiscovered(region.id);
+
     return (
       <TouchableOpacity
         key={region.id}
@@ -156,16 +203,16 @@ export default function WorldMapScreen() {
           styles.regionMarker,
           { top: region.y, left: region.x },
           selectedRegion === region.id && styles.selectedRegionMarker,
-          !regionData.discovered && styles.undiscoveredRegionMarker,
+          !isDiscovered && styles.undiscoveredRegionMarker,
         ]}
-        onPress={() => regionData.discovered && handleRegionSelect(region.id)}
-        disabled={!regionData.discovered}
+        onPress={() => isDiscovered && handleRegionSelect(region.id)}
+        disabled={!isDiscovered}
       >
         <Text style={[
           styles.regionMarkerText,
-          !regionData.discovered && styles.undiscoveredRegionText,
+          !isDiscovered && styles.undiscoveredRegionText,
         ]}>
-          {regionData.discovered ? region.name : '???'}
+          {isDiscovered ? region.name : '???'}
         </Text>
       </TouchableOpacity>
     );
@@ -199,7 +246,34 @@ export default function WorldMapScreen() {
   };
   
   const selectedRegionData = MAP_LOCATIONS.find(r => r.id === selectedRegion);
-  
+
+  if (!player) {
+    return (
+      <LinearGradient
+        colors={['#1a1a2e', '#16213e', '#1a1a2e']}
+        style={styles.container}
+      >
+        <SafeAreaView style={styles.safeArea}>
+          <View style={styles.header}>
+            <TouchableOpacity
+              style={styles.backButton}
+              onPress={() => navigation.goBack()}
+            >
+              <Ionicons name="chevron-back" size={28} color="#D4AF37" />
+            </TouchableOpacity>
+            <Text style={styles.headerTitle}>WORLD MAP</Text>
+            <View style={styles.menuButton} />
+          </View>
+          <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+            <Text style={{ color: '#c02d28', fontSize: 16, textAlign: 'center' }}>
+              No character data available
+            </Text>
+          </View>
+        </SafeAreaView>
+      </LinearGradient>
+    );
+  }
+
   return (
     <LinearGradient
       colors={['#1a1a2e', '#16213e', '#1a1a2e']}

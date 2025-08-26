@@ -1,14 +1,16 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { 
-  PlayerCharacter, 
-  CharacterClass, 
-  CharacterRace, 
-  PlayerStats, 
-  PlayerResources, 
-  PlayerProgress, 
-  Covenant, 
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+  PlayerCharacter,
+  CharacterClass,
+  CharacterRace,
+  PlayerStats,
+  PlayerResources,
+  PlayerProgress,
+  Covenant,
   WorldRegion,
   DifficultyMode,
+  DungeonType,
   GameSettings,
   Quest,
   Dungeon,
@@ -17,8 +19,12 @@ import {
   Tower,
   WorldBoss,
   Party,
-  Guild
-} from './gameTypes';
+  Guild,
+  EquipmentSlot,
+  Weapon,
+  Armor,
+  ItemBase
+} from '../types/gameTypes';
 
 interface GameContextType {
   // Player data
@@ -66,10 +72,23 @@ interface GameContextType {
   settings: GameSettings;
   updateSettings: (settings: Partial<GameSettings>) => void;
   
+  // Equipment System
+  equipItem: (itemId: string, slot: EquipmentSlot) => void;
+  unequipItem: (slot: EquipmentSlot) => void;
+  getEquippedItem: (slot: EquipmentSlot) => ItemBase | null;
+  calculateTotalStats: () => PlayerStats;
+
+  // Leveling System
+  levelUpAttribute: (attribute: keyof PlayerStats, cost: number) => void;
+  calculateAttributeCost: (currentLevel: number) => number;
+  restoreResources: (percentage: number) => void;
+
   // Save & Load
-  saveGame: (autoSave?: boolean) => void;
-  loadGame: (saveId: string) => void;
-  deleteSave: (saveId: string) => void;
+  saveGame: (autoSave?: boolean) => Promise<void>;
+  loadGame: (saveId?: string) => Promise<void>;
+  deleteSave: (saveId: string) => Promise<void>;
+  autoSaveEnabled: boolean;
+  setAutoSaveEnabled: (enabled: boolean) => void;
   
   // Game state
   isLoading: boolean;
@@ -158,25 +177,62 @@ export const GameProvider = ({ children }: GameProviderProps) => {
   // Game state
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [gameMessage, setGameMessage] = useState<string | null>(null);
-  
+  const [autoSaveEnabled, setAutoSaveEnabled] = useState<boolean>(true);
+
+  // Equipment data - in a real game this would come from a database
+  const [availableItems, setAvailableItems] = useState<ItemBase[]>([]);
+
   // Difficulty
   const [difficulty, setDifficulty] = useState<DifficultyMode>(DifficultyMode.NORMAL);
   
   // Initialize game data
   useEffect(() => {
-    // This would typically load from an API or local storage
-    // For now, we'll just set up some initial state
-    setActiveRegion(WorldRegion.LIMGRAVE);
-    setDifficulty(DifficultyMode.NORMAL);
-    
-    // Initialize with some sample data
-    initializeGameData();
+    const initializeGame = async () => {
+      try {
+        // Initialize with some sample data first
+        initializeGameData();
+
+        // This would typically load from an API or local storage
+        // For now, we'll just set up some initial state
+        setActiveRegion(WorldRegion.LIMGRAVE);
+        setDifficulty(DifficultyMode.NORMAL);
+
+        // Load game data on startup (async)
+        await loadGame();
+      } catch (error) {
+        console.error('Game initialization failed:', error);
+        setGameMessage('Failed to initialize game data');
+      }
+    };
+
+    initializeGame();
   }, []);
+
+  // Auto-save functionality
+  useEffect(() => {
+    if (autoSaveEnabled && player) {
+      const autoSaveInterval = setInterval(async () => {
+        try {
+          await saveGame(true);
+        } catch (error) {
+          console.error('Auto-save failed:', error);
+        }
+      }, 60000); // Auto-save every minute
+
+      return () => clearInterval(autoSaveInterval);
+    }
+  }, [autoSaveEnabled, player]);
   
   const initializeGameData = () => {
-    // This would be replaced with actual API calls or data loading
-    console.log('Initializing game data...');
-    
+    try {
+      // This would be replaced with actual API calls or data loading
+      console.log('Initializing game data...');
+
+      // Verify required types are available
+      if (!DungeonType || !WorldRegion || !Covenant) {
+        throw new Error('Required game types are not properly imported');
+      }
+
     // Sample world bosses
     const sampleWorldBosses: WorldBoss[] = [
       {
@@ -455,14 +511,24 @@ export const GameProvider = ({ children }: GameProviderProps) => {
     };
     
     setTower(sampleTower);
+    } catch (error) {
+      console.error('Failed to initialize game data:', error);
+      setGameMessage('Failed to initialize game data. Please restart the app.');
+    }
   };
   
   // Character creation
   const createCharacter = (name: string, race: CharacterRace, characterClass: CharacterClass) => {
+    if (!name || !race || !characterClass) {
+      setGameMessage('Invalid character data provided');
+      return;
+    }
+
     setIsLoading(true);
-    
-    // This would typically involve an API call
-    // For now, we'll just create a character object locally
+
+    try {
+      // This would typically involve an API call
+      // For now, we'll just create a character object locally
     
     // Default stats based on class
     let baseStats: PlayerStats = {
@@ -569,14 +635,22 @@ export const GameProvider = ({ children }: GameProviderProps) => {
       playTime: 0,
     };
     
-    setPlayer(newCharacter);
-    setGameMessage(`Character ${name} created successfully!`);
-    setIsLoading(false);
+      setPlayer(newCharacter);
+      setGameMessage(`Character ${name} created successfully!`);
+    } catch (error) {
+      console.error('Character creation failed:', error);
+      setGameMessage('Failed to create character. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
   };
   
   // Update player stats
   const updatePlayerStats = (stats: Partial<PlayerStats>) => {
-    if (!player) return;
+    if (!player || !stats) {
+      console.warn('updatePlayerStats called with invalid parameters');
+      return;
+    }
     
     setPlayer({
       ...player,
@@ -589,7 +663,10 @@ export const GameProvider = ({ children }: GameProviderProps) => {
   
   // Update player resources
   const updatePlayerResources = (resources: Partial<PlayerResources>) => {
-    if (!player) return;
+    if (!player || !resources) {
+      console.warn('updatePlayerResources called with invalid parameters');
+      return;
+    }
     
     setPlayer({
       ...player,
@@ -874,6 +951,197 @@ export const GameProvider = ({ children }: GameProviderProps) => {
     setGameMessage(`Invited player to party.`);
   };
   
+  // Equipment System
+  const equipItem = (itemId: string, slot: EquipmentSlot) => {
+    if (!player) return;
+
+    // Find the item in inventory
+    const weapon = player.inventory.weapons.find(w => w.id === itemId);
+    const armor = player.inventory.armor.find(a => a.id === itemId);
+    const item = weapon || armor;
+
+    if (!item) {
+      setGameMessage('Item not found in inventory');
+      return;
+    }
+
+    // Check requirements
+    if ('requirements' in item && item.requirements) {
+      const meetsRequirements = Object.entries(item.requirements).every(([stat, value]) => {
+        return player.stats[stat as keyof PlayerStats] >= (value || 0);
+      });
+
+      if (!meetsRequirements) {
+        setGameMessage('Does not meet stat requirements');
+        return;
+      }
+    }
+
+    // Unequip current item if any
+    if (player.equipment[slot]) {
+      unequipItem(slot);
+    }
+
+    // Equip the new item
+    const updatedPlayer = {
+      ...player,
+      equipment: {
+        ...player.equipment,
+        [slot]: itemId,
+      },
+    };
+
+    setPlayer(updatedPlayer);
+    setGameMessage(`Equipped ${item.name}`);
+  };
+
+  const unequipItem = (slot: EquipmentSlot) => {
+    if (!player || !player.equipment[slot]) return;
+
+    const updatedPlayer = {
+      ...player,
+      equipment: {
+        ...player.equipment,
+        [slot]: undefined,
+      },
+    };
+
+    setPlayer(updatedPlayer);
+    setGameMessage('Item unequipped');
+  };
+
+  const getEquippedItem = (slot: EquipmentSlot): ItemBase | null => {
+    if (!player || !player.equipment[slot]) return null;
+
+    const itemId = player.equipment[slot];
+    return (
+      player.inventory.weapons.find(w => w.id === itemId) ||
+      player.inventory.armor.find(a => a.id === itemId) ||
+      null
+    );
+  };
+
+  const calculateTotalStats = (): PlayerStats => {
+    if (!player) {
+      return {
+        vigor: 0,
+        mind: 0,
+        endurance: 0,
+        strength: 0,
+        dexterity: 0,
+        intelligence: 0,
+        faith: 0,
+        arcane: 0,
+      };
+    }
+
+    let totalStats = { ...player.stats };
+
+    // Add equipment bonuses (this would be more complex in a real game)
+    Object.values(player.equipment).forEach(itemId => {
+      if (itemId) {
+        const armor = player.inventory.armor.find(a => a.id === itemId);
+        if (armor) {
+          // Armor might provide stat bonuses
+          // totalStats.vigor += armor.statBonuses?.vigor || 0;
+        }
+      }
+    });
+
+    return totalStats;
+  };
+
+  // Leveling System
+  const levelUpAttribute = (attribute: keyof PlayerStats, cost: number) => {
+    if (!player) return;
+
+    if (player.progress.attributePoints < cost) {
+      setGameMessage('Not enough attribute points');
+      return;
+    }
+
+    if (player.resources.runes < cost * 1000) {
+      setGameMessage('Not enough runes');
+      return;
+    }
+
+    const updatedPlayer = {
+      ...player,
+      stats: {
+        ...player.stats,
+        [attribute]: player.stats[attribute] + 1,
+      },
+      progress: {
+        ...player.progress,
+        attributePoints: player.progress.attributePoints - cost,
+      },
+      resources: {
+        ...player.resources,
+        runes: player.resources.runes - (cost * 1000),
+      },
+    };
+
+    // Recalculate max health/mana based on new stats
+    if (attribute === 'vigor') {
+      updatedPlayer.resources.maxHealth = 100 + updatedPlayer.stats.vigor * 10;
+      updatedPlayer.resources.health = Math.min(
+        updatedPlayer.resources.health,
+        updatedPlayer.resources.maxHealth
+      );
+    }
+    if (attribute === 'mind') {
+      updatedPlayer.resources.maxMana = 50 + updatedPlayer.stats.mind * 5;
+      updatedPlayer.resources.mana = Math.min(
+        updatedPlayer.resources.mana,
+        updatedPlayer.resources.maxMana
+      );
+    }
+    if (attribute === 'endurance') {
+      updatedPlayer.resources.maxStamina = 100 + updatedPlayer.stats.endurance * 5;
+      updatedPlayer.resources.stamina = Math.min(
+        updatedPlayer.resources.stamina,
+        updatedPlayer.resources.maxStamina
+      );
+    }
+
+    setPlayer(updatedPlayer);
+    setGameMessage(`${attribute.charAt(0).toUpperCase() + attribute.slice(1)} increased to ${updatedPlayer.stats[attribute]}`);
+  };
+
+  const calculateAttributeCost = (currentLevel: number): number => {
+    // Cost increases as level goes up
+    if (currentLevel < 20) return 1;
+    if (currentLevel < 40) return 2;
+    if (currentLevel < 60) return 3;
+    if (currentLevel < 80) return 4;
+    return 5;
+  };
+
+  const restoreResources = (percentage: number) => {
+    if (!player) return;
+
+    const updatedPlayer = {
+      ...player,
+      resources: {
+        ...player.resources,
+        health: Math.min(
+          player.resources.health + Math.floor(player.resources.maxHealth * percentage),
+          player.resources.maxHealth
+        ),
+        mana: Math.min(
+          player.resources.mana + Math.floor(player.resources.maxMana * percentage),
+          player.resources.maxMana
+        ),
+        stamina: Math.min(
+          player.resources.stamina + Math.floor(player.resources.maxStamina * percentage),
+          player.resources.maxStamina
+        ),
+      },
+    };
+
+    setPlayer(updatedPlayer);
+  };
+
   // Guild management
   const createGuild = (name: string, tag: string, description: string) => {
     if (!player) return;
@@ -935,28 +1203,78 @@ export const GameProvider = ({ children }: GameProviderProps) => {
     setGameMessage('Settings updated.');
   };
   
-  // Save & Load
-  const saveGame = (autoSave = false) => {
+  // Save & Load with AsyncStorage
+  const saveGame = async (autoSave = false) => {
     if (!player) return;
-    
-    // In a real game, this would involve API calls or local storage
-    setGameMessage(autoSave ? 'Game auto-saved.' : 'Game saved.');
-  };
-  
-  const loadGame = (saveId: string) => {
-    // In a real game, this would involve API calls or local storage
-    setIsLoading(true);
-    
-    // Simulate loading
-    setTimeout(() => {
+
+    try {
+      setIsLoading(true);
+
+      const gameData = {
+        player,
+        activeRegion,
+        difficulty,
+        settings,
+        party,
+        guild,
+        savedAt: new Date().toISOString(),
+      };
+
+      await AsyncStorage.setItem('yggdrasil_save', JSON.stringify(gameData));
+
+      setGameMessage(autoSave ? 'Game auto-saved.' : 'Game saved.');
+    } catch (error) {
+      console.error('Save failed:', error);
+      setGameMessage('Save failed.');
+    } finally {
       setIsLoading(false);
-      setGameMessage('Game loaded.');
-    }, 1000);
+    }
   };
-  
-  const deleteSave = (saveId: string) => {
-    // In a real game, this would involve API calls or local storage
-    setGameMessage('Save deleted.');
+
+  const loadGame = async (saveId?: string) => {
+    try {
+      setIsLoading(true);
+
+      const savedData = await AsyncStorage.getItem('yggdrasil_save');
+
+      if (savedData) {
+        const gameData = JSON.parse(savedData);
+
+        if (gameData.player) {
+          setPlayer(gameData.player);
+          setActiveRegion(gameData.activeRegion || WorldRegion.LIMGRAVE);
+          setDifficulty(gameData.difficulty || DifficultyMode.NORMAL);
+
+          // Only update settings if they exist in saved data
+          if (gameData.settings) {
+            setSettings(gameData.settings);
+          }
+
+          setParty(gameData.party || null);
+          setGuild(gameData.guild || null);
+
+          setGameMessage('Game loaded successfully.');
+        }
+      } else {
+        // No saved data, this is a fresh start
+        setGameMessage('Starting new game.');
+      }
+    } catch (error) {
+      console.error('Load failed:', error);
+      setGameMessage('Could not load saved game, starting fresh.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const deleteSave = async (saveId: string) => {
+    try {
+      await AsyncStorage.removeItem('yggdrasil_save');
+      setGameMessage('Save deleted.');
+    } catch (error) {
+      console.error('Delete failed:', error);
+      setGameMessage('Delete failed.');
+    }
   };
   
   const value = {
@@ -966,19 +1284,30 @@ export const GameProvider = ({ children }: GameProviderProps) => {
     updatePlayerStats,
     updatePlayerResources,
     updatePlayerProgress,
-    
+
+    // Equipment System
+    equipItem,
+    unequipItem,
+    getEquippedItem,
+    calculateTotalStats,
+
+    // Leveling System
+    levelUpAttribute,
+    calculateAttributeCost,
+    restoreResources,
+
     // Game world
     worldBosses,
     activeRegion,
     setActiveRegion,
-    
+
     // Quests
     availableQuests,
     activeQuests,
     completeQuest,
     acceptQuest,
     updateQuestObjective,
-    
+
     // Dungeons & Raids
     availableDungeons,
     availableRaids,
@@ -988,33 +1317,35 @@ export const GameProvider = ({ children }: GameProviderProps) => {
     enterRaid,
     enterTrial,
     enterTowerFloor,
-    
+
     // Multiplayer
     party,
     createParty,
     joinParty,
     leaveParty,
     inviteToParty,
-    
+
     guild,
     createGuild,
     joinGuild,
     leaveGuild,
-    
+
     // Game settings
     settings,
     updateSettings,
-    
+
     // Save & Load
     saveGame,
     loadGame,
     deleteSave,
-    
+    autoSaveEnabled,
+    setAutoSaveEnabled,
+
     // Game state
     isLoading,
     gameMessage,
     setGameMessage,
-    
+
     // Difficulty
     difficulty,
     setDifficulty,

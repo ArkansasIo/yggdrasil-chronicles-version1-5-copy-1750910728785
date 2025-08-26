@@ -3,8 +3,106 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { StyleSheet } from 'react-native';
 import { SafeAreaProvider } from "react-native-safe-area-context"
 import { Toaster } from 'sonner-native';
+import { GameProvider } from './context/GameContext';
+import ErrorBoundary from './components/ErrorBoundary';
+
+// Import existing screens
 import HomeScreen from "./screens/HomeScreen"
 import CharacterStatsScreen from "./screens/CharacterStatsScreen"
+import CharacterScreen from "./screens/CharacterScreen"
+import CombatScreen from "./screens/CombatScreen"
+import DungeonsListScreen from "./screens/DungeonsListScreen"
+import DungeonsScreen from "./screens/DungeonsScreen"
+import EquipmentScreen from "./screens/EquipmentScreen"
+import PartyScreen from "./screens/PartyScreen"
+import WorldMapScreen from "./screens/WorldMapScreen"
+
+// Import new screens
+import CharacterEquipmentScreen from "./screens/CharacterEquipmentScreen"
+import CharacterSkillsScreen from "./screens/CharacterSkillsScreen"
+import CharacterInventoryScreen from "./screens/CharacterInventoryScreen"
+import DungeonDetailScreen from "./screens/DungeonDetailScreen"
+import MultiplayerGuildsScreen from "./screens/MultiplayerGuildsScreen"
+
+// Import placeholder screens
+import {
+  // Character Screens
+  CharacterStatusScreen,
+  CharacterLevelingScreen,
+  CharacterClassesScreen,
+  CharacterRacesScreen,
+  CharacterSubclassesScreen,
+  CharacterCustomizationScreen,
+  CharacterLoadoutsScreen,
+
+  // World Screens
+  WorldLocationsScreen,
+  WorldFastTravelScreen,
+  WorldCovenantsScreen,
+  WorldExplorationScreen,
+  WorldBossesScreen,
+  WorldEventsScreen,
+  WorldWeatherScreen,
+  WorldFactionsScreen,
+
+  // Combat Screens
+  CombatBattlesScreen,
+  CombatTacticsScreen,
+  CombatFormationsScreen,
+  CombatCommandsScreen,
+  CombatBossesScreen,
+  CombatEncountersScreen,
+  CombatRewardsScreen,
+  CombatDifficultyScreen,
+
+  // Multiplayer Screens
+  MultiplayerCoopScreen,
+  MultiplayerPvPScreen,
+  MultiplayerMessagesScreen,
+  MultiplayerSummonsScreen,
+  MultiplayerPartyScreen,
+  MultiplayerGroupFinderScreen,
+  MultiplayerRankingsScreen,
+
+  // Dungeon & Raid Screens
+  RaidsListScreen,
+  RaidDetailScreen,
+  TrialsListScreen,
+  TrialDetailScreen,
+  TowerSoloScreen,
+
+  // Quest Screens
+  QuestsMainScreen,
+  QuestsSideScreen,
+  QuestsContractsScreen,
+  QuestsAchievementsScreen,
+  QuestsEventsScreen,
+  QuestRewardsScreen,
+  QuestProgressScreen,
+
+  // Items & Equipment Screens
+  ItemsInventoryScreen,
+  ItemsWeaponsScreen,
+  ItemsArmorScreen,
+  ItemsConsumablesScreen,
+  ItemsMaterialsScreen,
+  ItemsRarityScreen,
+  ItemsEquipmentSlotsScreen,
+  ItemsSetBonusesScreen,
+
+  // Crafting Screens
+  CraftingSmithingScreen,
+  CraftingAlchemyScreen,
+  CraftingEnchantingScreen,
+  CraftingCookingScreen,
+  CraftingMaterialsScreen,
+  CraftingBlueprintsScreen,
+
+  // Game Management Screens
+  SaveLoadScreen,
+  SettingsScreen,
+  DifficultySettingsScreen,
+} from "./screens/PlaceholderScreens"
 
 // Define the navigation types
 export type RootStackParamList = {
@@ -104,12 +202,9 @@ function RootStack() {
       headerShown: false
     }}>
       <Stack.Screen name="Home" component={HomeScreen} />
-      
+
       {/* Character screens */}
       <Stack.Screen name="CharacterStats" component={CharacterStatsScreen} />
-      
-      {/* These screens would be implemented in a complete game */}
-      {/* 
       <Stack.Screen name="CharacterEquipment" component={CharacterEquipmentScreen} />
       <Stack.Screen name="CharacterSkills" component={CharacterSkillsScreen} />
       <Stack.Screen name="CharacterInventory" component={CharacterInventoryScreen} />
@@ -120,7 +215,8 @@ function RootStack() {
       <Stack.Screen name="CharacterSubclasses" component={CharacterSubclassesScreen} />
       <Stack.Screen name="CharacterCustomization" component={CharacterCustomizationScreen} />
       <Stack.Screen name="CharacterLoadouts" component={CharacterLoadoutsScreen} />
-      
+
+      {/* World screens */}
       <Stack.Screen name="WorldMap" component={WorldMapScreen} />
       <Stack.Screen name="WorldLocations" component={WorldLocationsScreen} />
       <Stack.Screen name="WorldFastTravel" component={WorldFastTravelScreen} />
@@ -130,7 +226,8 @@ function RootStack() {
       <Stack.Screen name="WorldEvents" component={WorldEventsScreen} />
       <Stack.Screen name="WorldWeather" component={WorldWeatherScreen} />
       <Stack.Screen name="WorldFactions" component={WorldFactionsScreen} />
-      
+
+      {/* Combat screens */}
       <Stack.Screen name="CombatBattles" component={CombatBattlesScreen} />
       <Stack.Screen name="CombatTactics" component={CombatTacticsScreen} />
       <Stack.Screen name="CombatFormations" component={CombatFormationsScreen} />
@@ -139,7 +236,8 @@ function RootStack() {
       <Stack.Screen name="CombatEncounters" component={CombatEncountersScreen} />
       <Stack.Screen name="CombatRewards" component={CombatRewardsScreen} />
       <Stack.Screen name="CombatDifficulty" component={CombatDifficultyScreen} />
-      
+
+      {/* Multiplayer screens */}
       <Stack.Screen name="MultiplayerCoop" component={MultiplayerCoopScreen} />
       <Stack.Screen name="MultiplayerPvP" component={MultiplayerPvPScreen} />
       <Stack.Screen name="MultiplayerMessages" component={MultiplayerMessagesScreen} />
@@ -148,7 +246,8 @@ function RootStack() {
       <Stack.Screen name="MultiplayerParty" component={MultiplayerPartyScreen} />
       <Stack.Screen name="MultiplayerGroupFinder" component={MultiplayerGroupFinderScreen} />
       <Stack.Screen name="MultiplayerRankings" component={MultiplayerRankingsScreen} />
-      
+
+      {/* Dungeon & Raid screens */}
       <Stack.Screen name="DungeonsList" component={DungeonsListScreen} />
       <Stack.Screen name="DungeonDetail" component={DungeonDetailScreen} />
       <Stack.Screen name="RaidsList" component={RaidsListScreen} />
@@ -156,7 +255,8 @@ function RootStack() {
       <Stack.Screen name="TrialsList" component={TrialsListScreen} />
       <Stack.Screen name="TrialDetail" component={TrialDetailScreen} />
       <Stack.Screen name="TowerSolo" component={TowerSoloScreen} />
-      
+
+      {/* Quest screens */}
       <Stack.Screen name="QuestsMain" component={QuestsMainScreen} />
       <Stack.Screen name="QuestsSide" component={QuestsSideScreen} />
       <Stack.Screen name="QuestsContracts" component={QuestsContractsScreen} />
@@ -164,7 +264,8 @@ function RootStack() {
       <Stack.Screen name="QuestsEvents" component={QuestsEventsScreen} />
       <Stack.Screen name="QuestRewards" component={QuestRewardsScreen} />
       <Stack.Screen name="QuestProgress" component={QuestProgressScreen} />
-      
+
+      {/* Items & Equipment screens */}
       <Stack.Screen name="ItemsInventory" component={ItemsInventoryScreen} />
       <Stack.Screen name="ItemsWeapons" component={ItemsWeaponsScreen} />
       <Stack.Screen name="ItemsArmor" component={ItemsArmorScreen} />
@@ -173,30 +274,35 @@ function RootStack() {
       <Stack.Screen name="ItemsRarity" component={ItemsRarityScreen} />
       <Stack.Screen name="ItemsEquipmentSlots" component={ItemsEquipmentSlotsScreen} />
       <Stack.Screen name="ItemsSetBonuses" component={ItemsSetBonusesScreen} />
-      
+
+      {/* Crafting screens */}
       <Stack.Screen name="CraftingSmithing" component={CraftingSmithingScreen} />
       <Stack.Screen name="CraftingAlchemy" component={CraftingAlchemyScreen} />
       <Stack.Screen name="CraftingEnchanting" component={CraftingEnchantingScreen} />
       <Stack.Screen name="CraftingCooking" component={CraftingCookingScreen} />
       <Stack.Screen name="CraftingMaterials" component={CraftingMaterialsScreen} />
       <Stack.Screen name="CraftingBlueprints" component={CraftingBlueprintsScreen} />
-      
+
+      {/* Game Management screens */}
       <Stack.Screen name="SaveLoad" component={SaveLoadScreen} />
       <Stack.Screen name="Settings" component={SettingsScreen} />
       <Stack.Screen name="DifficultySettings" component={DifficultySettingsScreen} />
-      */}
     </Stack.Navigator>
   );
 }
 
 export default function App() {
   return (
-    <SafeAreaProvider style={styles.container}>
-      <Toaster />
-      <NavigationContainer>
-        <RootStack />
-      </NavigationContainer>
-    </SafeAreaProvider>
+    <ErrorBoundary>
+      <SafeAreaProvider style={styles.container}>
+        <GameProvider>
+          <Toaster />
+          <NavigationContainer>
+            <RootStack />
+          </NavigationContainer>
+        </GameProvider>
+      </SafeAreaProvider>
+    </ErrorBoundary>
   );
 }
 

@@ -18,11 +18,12 @@ import { Ionicons, FontAwesome5 } from '@expo/vector-icons';
 import { toast } from 'sonner-native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../App';
+import { useGameContext } from '../context/GameContext';
 
 // Import game types
-import { 
-  CharacterClass, 
-  CharacterRace, 
+import {
+  CharacterClass,
+  CharacterRace,
   CharacterSubclass,
   DifficultyMode,
   WorldRegion,
@@ -163,39 +164,6 @@ const MAIN_MENUS = [
   },
 ];
 
-// Sample player data for demonstration
-const SAMPLE_PLAYER = {
-  name: 'Tarnished One',
-  level: 25,
-  class: CharacterClass.ASTROLOGER,
-  subclass: CharacterSubclass.ELEMENTALIST,
-  race: CharacterRace.HUMAN,
-  covenant: Covenant.ACADEMY_OF_RAYA_LUCARIA,
-  resources: {
-    health: 450,
-    maxHealth: 450,
-    mana: 320,
-    maxMana: 320,
-    stamina: 180,
-    maxStamina: 180,
-    focus: 100,
-    maxFocus: 100,
-    runes: 24680,
-  },
-  stats: {
-    vigor: 15,
-    mind: 22,
-    endurance: 12,
-    strength: 10,
-    dexterity: 14,
-    intelligence: 25,
-    faith: 7,
-    arcane: 9,
-  },
-  activeQuests: 3,
-  notifications: 2,
-  region: WorldRegion.LIURNIA,
-};
 
 // Difficulty modes with descriptions
 const DIFFICULTY_MODES = [
@@ -240,12 +208,34 @@ export default function HomeScreen() {
   const [isLoading, setIsLoading] = useState(false);
   const [showCharacterSheet, setShowCharacterSheet] = useState(false);
   const [showDifficultyModal, setShowDifficultyModal] = useState(false);
-  const [selectedDifficulty, setSelectedDifficulty] = useState(DifficultyMode.NORMAL);
   const [showTooltip, setShowTooltip] = useState<string | null>(null);
   const [autoSaveEnabled, setAutoSaveEnabled] = useState(true);
-  
+
   const navigation = useNavigation<NavigationProp>();
-  
+  const gameContext = useGameContext();
+
+  // Safely destructure with defaults
+  const {
+    player = null,
+    createCharacter = () => {},
+    difficulty = DifficultyMode.NORMAL,
+    setDifficulty = () => {},
+    activeRegion = null,
+    activeQuests = [],
+    saveGame = async () => {},
+    isLoading: contextLoading = false,
+    gameMessage = null
+  } = gameContext || {};
+
+  // Early return if gameContext is not available
+  if (!gameContext) {
+    return (
+      <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
+        <Text style={styles.loadingText}>Loading game...</Text>
+      </View>
+    );
+  }
+
   // Simulate auto-save
   useEffect(() => {
     if (autoSaveEnabled) {
@@ -268,38 +258,50 @@ export default function HomeScreen() {
   
   // Handle submenu navigation
   const handleSubmenuPress = (menuId: string, submenu: { id: string, title: string, level: number }) => {
-    // Check if player meets level requirement
-    if (SAMPLE_PLAYER.level < submenu.level) {
-      toast.error(`Requires level ${submenu.level} to access ${submenu.title}`);
-      return;
-    }
-    
-    setIsLoading(true);
-    
-    // Simulate loading
-    setTimeout(() => {
-      setIsLoading(false);
-      
-      // Navigate to the appropriate screen
-      try {
-        // Check if the screen exists in the navigation stack
-        const availableScreens = [
-          'Home', 'CharacterStats', 'CharacterEquipment', 'CharacterSkills',
-          'CharacterInventory', 'CharacterStatus', 'CharacterLeveling',
-          'CharacterClasses', 'CharacterRaces', 'CharacterSubclasses',
-          'CharacterCustomization', 'CharacterLoadouts'
-        ];
-        
-        if (availableScreens.includes(submenu.id)) {
-          navigation.navigate(submenu.id as keyof RootStackParamList);
-          toast.success(`Navigating to ${submenu.title}`);
-        } else {
-          toast.error('This feature is not yet implemented');
-        }
-      } catch (error) {
-        toast.error('This feature is not yet implemented');
+    try {
+      // Check if player exists and meets level requirement
+      if (!player) {
+        toast.error('No character created. Please create a character first.');
+        return;
       }
-    }, 500);
+
+      if (!player.progress || player.progress.level < submenu.level) {
+        toast.error(`Requires level ${submenu.level} to access ${submenu.title}`);
+        return;
+      }
+
+      setIsLoading(true);
+
+      // Simulate loading
+      setTimeout(() => {
+        setIsLoading(false);
+
+        // Navigate to the appropriate screen
+        try {
+          // Check if the screen exists in the navigation stack
+          const availableScreens = [
+            'Home', 'CharacterStats', 'CharacterEquipment', 'CharacterSkills',
+            'CharacterInventory', 'CharacterStatus', 'CharacterLeveling',
+            'CharacterClasses', 'CharacterRaces', 'CharacterSubclasses',
+            'CharacterCustomization', 'CharacterLoadouts'
+          ];
+
+          if (availableScreens.includes(submenu.id)) {
+            navigation.navigate(submenu.id as keyof RootStackParamList);
+            toast.success(`Navigating to ${submenu.title}`);
+          } else {
+            toast.error('This feature is not yet implemented');
+          }
+        } catch (error) {
+          console.error('Navigation error:', error);
+          toast.error('Navigation failed. Please try again.');
+        }
+      }, 500);
+    } catch (error) {
+      console.error('Submenu press error:', error);
+      toast.error('An error occurred. Please try again.');
+      setIsLoading(false);
+    }
   };
   
   // Handle long press for tooltips
@@ -309,19 +311,29 @@ export default function HomeScreen() {
   };
   
   // Handle difficulty change
-  const changeDifficulty = (difficulty: DifficultyMode) => {
-    setSelectedDifficulty(difficulty);
-    setShowDifficultyModal(false);
-    toast.success(`Difficulty changed to ${difficulty}`);
+  const changeDifficulty = (newDifficulty: DifficultyMode) => {
+    try {
+      setDifficulty(newDifficulty);
+      setShowDifficultyModal(false);
+      toast.success(`Difficulty changed to ${newDifficulty}`);
+    } catch (error) {
+      console.error('Difficulty change error:', error);
+      toast.error('Failed to change difficulty. Please try again.');
+    }
   };
   
   // Handle save game
-  const handleSaveGame = () => {
-    setIsLoading(true);
-    setTimeout(() => {
-      setIsLoading(false);
-      toast.success('Game saved successfully');
-    }, 1000);
+  const handleSaveGame = async () => {
+    try {
+      if (!player) {
+        toast.error('No character to save');
+        return;
+      }
+      await saveGame(false);
+    } catch (error) {
+      console.error('Save game error:', error);
+      toast.error('Failed to save game. Please try again.');
+    }
   };
   
   // Render resource bar
@@ -358,64 +370,96 @@ export default function HomeScreen() {
           </View>
           
           <ScrollView style={styles.characterSheetContent}>
-            {/* Character basic info */}
-            <View style={styles.characterBasicInfo}>
-              <View style={styles.characterPortrait}>
-                <ImageBackground
-                  source={{ uri: 'https://api.a0.dev/assets/image?text=Fantasy%20character%20portrait%20mage&aspect=1:1&seed=astrologer' }}
-                  style={styles.portraitImage}
-                  borderRadius={40}
+            {player ? (
+              <>
+                {/* Character basic info */}
+                <View style={styles.characterBasicInfo}>
+                  <View style={styles.characterPortrait}>
+                    <ImageBackground
+                      source={{ uri: `https://api.a0.dev/assets/image?text=Fantasy%20character%20portrait%20${player.class}&aspect=1:1&seed=${player.class}` }}
+                      style={styles.portraitImage}
+                      borderRadius={40}
+                    >
+                      <View style={styles.levelBadge}>
+                        <Text style={styles.levelText}>{player?.progress?.level || 1}</Text>
+                      </View>
+                    </ImageBackground>
+                  </View>
+
+                  <View style={styles.characterInfo}>
+                    <Text style={styles.characterName}>{player?.name || 'Unknown'}</Text>
+                    <Text style={styles.characterClass}>
+                      {player?.race || 'Unknown'} {player?.class || 'Unknown'}
+                      {player?.subclass ? ` / ${player.subclass}` : ''}
+                    </Text>
+                    <Text style={styles.characterCovenant}>{player?.covenant || 'No Covenant'}</Text>
+                    <Text style={styles.characterRegion}>Region: {activeRegion || 'Unknown'}</Text>
+                  </View>
+                </View>
+
+                {/* Character resources */}
+                <View style={styles.resourcesContainer}>
+                  {renderResourceBar(
+                    player?.resources?.health || 0,
+                    player?.resources?.maxHealth || 100,
+                    '#c02d28',
+                    'heart'
+                  )}
+                  {renderResourceBar(
+                    player?.resources?.mana || 0,
+                    player?.resources?.maxMana || 50,
+                    '#2846c0',
+                    'water'
+                  )}
+                  {renderResourceBar(
+                    player?.resources?.stamina || 0,
+                    player?.resources?.maxStamina || 100,
+                    '#28c04c',
+                    'battery-full'
+                  )}
+                </View>
+
+                {/* Character stats */}
+                <View style={styles.statsContainer}>
+                  <Text style={styles.sectionTitle}>Attributes</Text>
+                  <View style={styles.statsGrid}>
+                    {player.stats && Object.entries(player.stats).map(([stat, value]) => (
+                      <View key={stat} style={styles.statItem}>
+                        <Text style={styles.statName}>{stat.charAt(0).toUpperCase() + stat.slice(1)}</Text>
+                        <Text style={styles.statValue}>{value}</Text>
+                      </View>
+                    ))}
+                  </View>
+                </View>
+
+                {/* Runes */}
+                <View style={styles.runesContainer}>
+                  <FontAwesome5 name="coins" size={18} color="#D4AF37" />
+                  <Text style={styles.runesText}>{(player?.resources?.runes || 0).toLocaleString()} Runes</Text>
+                </View>
+
+                {/* Active quests */}
+                <View style={styles.questsContainer}>
+                  <Text style={styles.sectionTitle}>Active Quests: {activeQuests?.length || 0}</Text>
+                  <TouchableOpacity style={styles.viewAllButton}>
+                    <Text style={styles.viewAllText}>View All</Text>
+                  </TouchableOpacity>
+                </View>
+              </>
+            ) : (
+              <View style={styles.centerContainer}>
+                <Text style={styles.noCharacterText}>No character created</Text>
+                <TouchableOpacity
+                  style={styles.createCharacterButton}
+                  onPress={() => {
+                    createCharacter('Tarnished One', CharacterRace.HUMAN, CharacterClass.ASTROLOGER);
+                    setShowCharacterSheet(false);
+                  }}
                 >
-                  <View style={styles.levelBadge}>
-                    <Text style={styles.levelText}>{SAMPLE_PLAYER.level}</Text>
-                  </View>
-                </ImageBackground>
+                  <Text style={styles.createCharacterButtonText}>Create Character</Text>
+                </TouchableOpacity>
               </View>
-              
-              <View style={styles.characterInfo}>
-                <Text style={styles.characterName}>{SAMPLE_PLAYER.name}</Text>
-                <Text style={styles.characterClass}>
-                  {SAMPLE_PLAYER.race} {SAMPLE_PLAYER.class}
-                  {SAMPLE_PLAYER.subclass ? ` / ${SAMPLE_PLAYER.subclass}` : ''}
-                </Text>
-                <Text style={styles.characterCovenant}>{SAMPLE_PLAYER.covenant}</Text>
-                <Text style={styles.characterRegion}>Region: {SAMPLE_PLAYER.region}</Text>
-              </View>
-            </View>
-            
-            {/* Character resources */}
-            <View style={styles.resourcesContainer}>
-              {renderResourceBar(SAMPLE_PLAYER.resources.health, SAMPLE_PLAYER.resources.maxHealth, '#c02d28', 'heart')}
-              {renderResourceBar(SAMPLE_PLAYER.resources.mana, SAMPLE_PLAYER.resources.maxMana, '#2846c0', 'water')}
-              {renderResourceBar(SAMPLE_PLAYER.resources.stamina, SAMPLE_PLAYER.resources.maxStamina, '#28c04c', 'battery-full')}
-            </View>
-            
-            {/* Character stats */}
-            <View style={styles.statsContainer}>
-              <Text style={styles.sectionTitle}>Attributes</Text>
-              <View style={styles.statsGrid}>
-                {Object.entries(SAMPLE_PLAYER.stats).map(([stat, value]) => (
-                  <View key={stat} style={styles.statItem}>
-                    <Text style={styles.statName}>{stat.charAt(0).toUpperCase() + stat.slice(1)}</Text>
-                    <Text style={styles.statValue}>{value}</Text>
-                  </View>
-                ))}
-              </View>
-            </View>
-            
-            {/* Runes */}
-            <View style={styles.runesContainer}>
-              <FontAwesome5 name="coins" size={18} color="#D4AF37" />
-              <Text style={styles.runesText}>{SAMPLE_PLAYER.resources.runes.toLocaleString()} Runes</Text>
-            </View>
-            
-            {/* Active quests */}
-            <View style={styles.questsContainer}>
-              <Text style={styles.sectionTitle}>Active Quests: {SAMPLE_PLAYER.activeQuests}</Text>
-              <TouchableOpacity style={styles.viewAllButton}>
-                <Text style={styles.viewAllText}>View All</Text>
-              </TouchableOpacity>
-            </View>
+            )}
           </ScrollView>
         </View>
       </View>
@@ -440,21 +484,21 @@ export default function HomeScreen() {
           </View>
           
           <ScrollView style={styles.difficultyModalContent}>
-            {DIFFICULTY_MODES.map((difficulty) => (
+            {DIFFICULTY_MODES && DIFFICULTY_MODES.map((difficultyMode) => (
               <TouchableOpacity
-                key={difficulty.mode}
+                key={difficultyMode.mode}
                 style={[
                   styles.difficultyOption,
-                  selectedDifficulty === difficulty.mode && styles.selectedDifficulty
+                  difficulty === difficultyMode.mode && styles.selectedDifficulty
                 ]}
-                onPress={() => changeDifficulty(difficulty.mode)}
+                onPress={() => changeDifficulty(difficultyMode.mode)}
               >
-                <Ionicons name={difficulty.icon} size={24} color="#D4AF37" style={styles.difficultyIcon} />
+                <Ionicons name={difficultyMode.icon} size={24} color="#D4AF37" style={styles.difficultyIcon} />
                 <View style={styles.difficultyInfo}>
-                  <Text style={styles.difficultyName}>{difficulty.mode}</Text>
-                  <Text style={styles.difficultyDescription}>{difficulty.description}</Text>
+                  <Text style={styles.difficultyName}>{difficultyMode.mode}</Text>
+                  <Text style={styles.difficultyDescription}>{difficultyMode.description}</Text>
                 </View>
-                {selectedDifficulty === difficulty.mode && (
+                {difficulty === difficultyMode.mode && (
                   <Ionicons name="checkmark-circle" size={24} color="#D4AF37" />
                 )}
               </TouchableOpacity>
@@ -467,10 +511,12 @@ export default function HomeScreen() {
   
   // Loading overlay
   const renderLoadingOverlay = () => (
-    isLoading && (
+    (isLoading || contextLoading) && (
       <View style={styles.loadingOverlay}>
         <ActivityIndicator size="large" color="#D4AF37" />
-        <Text style={styles.loadingText}>Loading...</Text>
+        <Text style={styles.loadingText}>
+          {gameMessage || 'Loading...'}
+        </Text>
       </View>
     )
   );
@@ -492,50 +538,94 @@ export default function HomeScreen() {
 
           
           {/* Character summary bar */}
-          <TouchableOpacity 
-            style={styles.characterBar}
-            onPress={() => setShowCharacterSheet(true)}
-          >
-            <View style={styles.characterIconContainer}>
-              <ImageBackground
-                source={{ uri: 'https://api.a0.dev/assets/image?text=Fantasy%20character%20portrait%20mage&aspect=1:1&seed=astrologer' }}
-                style={styles.characterIcon}
-                borderRadius={20}
-              >
-                <View style={styles.characterLevelBadge}>
-                  <Text style={styles.characterLevelText}>{SAMPLE_PLAYER.level}</Text>
+          {player ? (
+            <TouchableOpacity
+              style={styles.characterBar}
+              onPress={() => setShowCharacterSheet(true)}
+            >
+              <View style={styles.characterIconContainer}>
+                <ImageBackground
+                  source={{ uri: `https://api.a0.dev/assets/image?text=Fantasy%20character%20portrait%20${player.class}&aspect=1:1&seed=${player.class}` }}
+                  style={styles.characterIcon}
+                  borderRadius={20}
+                >
+                  <View style={styles.characterLevelBadge}>
+                    <Text style={styles.characterLevelText}>{player?.progress?.level || 1}</Text>
+                  </View>
+                </ImageBackground>
+              </View>
+
+              <View style={styles.characterSummary}>
+                <Text style={styles.characterName}>{player?.name || 'Unknown'}</Text>
+                <Text style={styles.characterDetails}>
+                  {player?.race || 'Unknown'} {player?.class || 'Unknown'} • {activeRegion || 'Unknown'}
+                </Text>
+              </View>
+
+              <View style={styles.characterNotifications}>
+                {activeQuests && activeQuests.length > 0 && (
+                  <View style={styles.notificationBadge}>
+                    <Text style={styles.notificationText}>{activeQuests?.length || 0}</Text>
+                  </View>
+                )}
+                <Ionicons name="chevron-forward" size={20} color="#D4AF37" />
+              </View>
+            </TouchableOpacity>
+          ) : (
+            <TouchableOpacity
+              style={styles.characterBar}
+              onPress={() => {
+                // Create a default character if none exists
+                createCharacter('Tarnished One', CharacterRace.HUMAN, CharacterClass.ASTROLOGER);
+              }}
+            >
+              <View style={styles.characterIconContainer}>
+                <View style={[styles.characterIcon, { backgroundColor: 'rgba(255,255,255,0.1)' }]}>
+                  <Ionicons name="person-add" size={24} color="#D4AF37" />
                 </View>
-              </ImageBackground>
-            </View>
-            
-            <View style={styles.characterSummary}>
-              <Text style={styles.characterName}>{SAMPLE_PLAYER.name}</Text>
-              <Text style={styles.characterDetails}>
-                {SAMPLE_PLAYER.race} {SAMPLE_PLAYER.class} • {SAMPLE_PLAYER.region}
-              </Text>
-            </View>
-            
-            <View style={styles.characterNotifications}>
-              {SAMPLE_PLAYER.notifications > 0 && (
-                <View style={styles.notificationBadge}>
-                  <Text style={styles.notificationText}>{SAMPLE_PLAYER.notifications}</Text>
-                </View>
-              )}
-              <Ionicons name="chevron-forward" size={20} color="#D4AF37" />
-            </View>
-          </TouchableOpacity>
+              </View>
+
+              <View style={styles.characterSummary}>
+                <Text style={styles.characterName}>Create Character</Text>
+                <Text style={styles.characterDetails}>
+                  Tap to begin your journey
+                </Text>
+              </View>
+
+              <View style={styles.characterNotifications}>
+                <Ionicons name="chevron-forward" size={20} color="#D4AF37" />
+              </View>
+            </TouchableOpacity>
+          )}
           
           {/* Resource bars */}
-          <View style={styles.resourceBars}>
-            {renderResourceBar(SAMPLE_PLAYER.resources.health, SAMPLE_PLAYER.resources.maxHealth, '#c02d28', 'heart')}
-            {renderResourceBar(SAMPLE_PLAYER.resources.mana, SAMPLE_PLAYER.resources.maxMana, '#2846c0', 'water')}
-            {renderResourceBar(SAMPLE_PLAYER.resources.stamina, SAMPLE_PLAYER.resources.maxStamina, '#28c04c', 'battery-full')}
-          </View>
+          {player && player.resources && (
+            <View style={styles.resourceBars}>
+              {renderResourceBar(
+                player.resources.health || 0,
+                player.resources.maxHealth || 100,
+                '#c02d28',
+                'heart'
+              )}
+              {renderResourceBar(
+                player.resources.mana || 0,
+                player.resources.maxMana || 50,
+                '#2846c0',
+                'water'
+              )}
+              {renderResourceBar(
+                player.resources.stamina || 0,
+                player.resources.maxStamina || 100,
+                '#28c04c',
+                'battery-full'
+              )}
+            </View>
+          )}
         </View>
         
         {/* Main menu */}
         <ScrollView style={styles.menuContainer}>
-          {MAIN_MENUS.map((menu) => (
+          {(MAIN_MENUS && MAIN_MENUS.length > 0) ? MAIN_MENUS.map((menu) => (
             <View key={menu.id} style={styles.menuSection}>
               <TouchableOpacity 
                 style={[
@@ -555,13 +645,13 @@ export default function HomeScreen() {
               
               {activeMenu === menu.id && (
                 <View style={styles.submenuContainer}>
-                  {menu.submenus.map((submenu) => (
+                  {menu.submenus && menu.submenus.map((submenu) => (
                     <Pressable 
                       key={submenu.id}
                       style={({ pressed }) => [
                         styles.submenuItem,
                         pressed && styles.submenuPressed,
-                        SAMPLE_PLAYER.level < submenu.level && styles.submenuLocked
+                        (!player || player.progress.level < submenu.level) && styles.submenuLocked
                       ]}
                       onPress={() => handleSubmenuPress(menu.id, submenu)}
                       onLongPress={() => handleLongPress(submenu.id)}
@@ -570,20 +660,20 @@ export default function HomeScreen() {
                       <Ionicons 
                         name={submenu.icon as any} 
                         size={18} 
-                        color={SAMPLE_PLAYER.level < submenu.level ? "#666" : "#A89968"} 
+                        color={(!player || player.progress.level < submenu.level) ? "#666" : "#A89968"} 
                         style={styles.submenuIcon} 
                       />
                       <View style={styles.submenuTextContainer}>
                         <Text 
                           style={[
                             styles.submenuText,
-                            SAMPLE_PLAYER.level < submenu.level && styles.submenuTextLocked
+                            (!player || player.progress.level < submenu.level) && styles.submenuTextLocked
                           ]}
                         >
                           {submenu.title}
                         </Text>
                         
-                        {SAMPLE_PLAYER.level < submenu.level && (
+                        {(!player || player.progress.level < submenu.level) && (
                           <Text style={styles.levelRequirement}>Requires Level {submenu.level}</Text>
                         )}
                       </View>
@@ -600,7 +690,13 @@ export default function HomeScreen() {
                 </View>
               )}
             </View>
-          ))}
+          )) : (
+            <View style={styles.centerContainer}>
+              <Text style={styles.errorText}>
+                Menu data unavailable. Please restart the app.
+              </Text>
+            </View>
+          )}
         </ScrollView>
         
         {/* Footer with server info and action buttons */}
@@ -621,12 +717,12 @@ export default function HomeScreen() {
               <Text style={styles.footerButtonText}>Save</Text>
             </TouchableOpacity>
             
-            <TouchableOpacity 
+            <TouchableOpacity
               style={styles.footerButton}
               onPress={() => setShowDifficultyModal(true)}
             >
               <Ionicons name="options" size={18} color="#A89968" />
-              <Text style={styles.footerButtonText}>Difficulty: {selectedDifficulty}</Text>
+              <Text style={styles.footerButtonText}>Difficulty: {difficulty}</Text>
             </TouchableOpacity>
             
             <TouchableOpacity 
@@ -1117,5 +1213,34 @@ const styles = StyleSheet.create({
     color: '#D4AF37',
     fontSize: 16,
     marginTop: 10,
+  },
+
+  // Character creation styles
+  centerContainer: {
+    alignItems: 'center',
+    padding: 32,
+  },
+  noCharacterText: {
+    fontSize: 18,
+    color: '#A89968',
+    marginBottom: 16,
+    textAlign: 'center',
+  },
+  createCharacterButton: {
+    backgroundColor: '#D4AF37',
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: 8,
+  },
+  createCharacterButtonText: {
+    color: '#000',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  errorText: {
+    color: '#c02d28',
+    fontSize: 16,
+    textAlign: 'center',
+    marginTop: 20,
   },
 });
