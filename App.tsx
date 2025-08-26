@@ -19,13 +19,13 @@ import WorldMapScreen from "./screens/WorldMapScreen"
 // Import new screens
 import CharacterEquipmentScreen from "./screens/CharacterEquipmentScreen"
 import CharacterSkillsScreen from "./screens/CharacterSkillsScreen"
+import CharacterInventoryScreen from "./screens/CharacterInventoryScreen"
 import DungeonDetailScreen from "./screens/DungeonDetailScreen"
 import MultiplayerGuildsScreen from "./screens/MultiplayerGuildsScreen"
 
 // Import placeholder screens
 import {
   // Character Screens
-  CharacterInventoryScreen,
   CharacterStatusScreen,
   CharacterLevelingScreen,
   CharacterClassesScreen,
