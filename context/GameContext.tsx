@@ -10,6 +10,7 @@ import {
   Covenant,
   WorldRegion,
   DifficultyMode,
+  DungeonType,
   GameSettings,
   Quest,
   Dungeon,
