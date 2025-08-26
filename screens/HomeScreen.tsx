@@ -518,15 +518,15 @@ export default function HomeScreen() {
                   borderRadius={20}
                 >
                   <View style={styles.characterLevelBadge}>
-                    <Text style={styles.characterLevelText}>{player.progress.level}</Text>
+                    <Text style={styles.characterLevelText}>{player?.progress?.level || 1}</Text>
                   </View>
                 </ImageBackground>
               </View>
 
               <View style={styles.characterSummary}>
-                <Text style={styles.characterName}>{player.name}</Text>
+                <Text style={styles.characterName}>{player?.name || 'Unknown'}</Text>
                 <Text style={styles.characterDetails}>
-                  {player.race} {player.class} • {activeRegion || 'Unknown'}
+                  {player?.race || 'Unknown'} {player?.class || 'Unknown'} • {activeRegion || 'Unknown'}
                 </Text>
               </View>
 
@@ -567,11 +567,26 @@ export default function HomeScreen() {
           )}
           
           {/* Resource bars */}
-          {player && (
+          {player && player.resources && (
             <View style={styles.resourceBars}>
-              {renderResourceBar(player.resources.health, player.resources.maxHealth, '#c02d28', 'heart')}
-              {renderResourceBar(player.resources.mana, player.resources.maxMana, '#2846c0', 'water')}
-              {renderResourceBar(player.resources.stamina, player.resources.maxStamina, '#28c04c', 'battery-full')}
+              {renderResourceBar(
+                player.resources.health || 0,
+                player.resources.maxHealth || 100,
+                '#c02d28',
+                'heart'
+              )}
+              {renderResourceBar(
+                player.resources.mana || 0,
+                player.resources.maxMana || 50,
+                '#2846c0',
+                'water'
+              )}
+              {renderResourceBar(
+                player.resources.stamina || 0,
+                player.resources.maxStamina || 100,
+                '#28c04c',
+                'battery-full'
+              )}
             </View>
           )}
         </View>
