@@ -364,27 +364,42 @@ export default function HomeScreen() {
                       borderRadius={40}
                     >
                       <View style={styles.levelBadge}>
-                        <Text style={styles.levelText}>{player.progress.level}</Text>
+                        <Text style={styles.levelText}>{player?.progress?.level || 1}</Text>
                       </View>
                     </ImageBackground>
                   </View>
 
                   <View style={styles.characterInfo}>
-                    <Text style={styles.characterName}>{player.name}</Text>
+                    <Text style={styles.characterName}>{player?.name || 'Unknown'}</Text>
                     <Text style={styles.characterClass}>
-                      {player.race} {player.class}
-                      {player.subclass ? ` / ${player.subclass}` : ''}
+                      {player?.race || 'Unknown'} {player?.class || 'Unknown'}
+                      {player?.subclass ? ` / ${player.subclass}` : ''}
                     </Text>
-                    <Text style={styles.characterCovenant}>{player.covenant || 'No Covenant'}</Text>
+                    <Text style={styles.characterCovenant}>{player?.covenant || 'No Covenant'}</Text>
                     <Text style={styles.characterRegion}>Region: {activeRegion || 'Unknown'}</Text>
                   </View>
                 </View>
 
                 {/* Character resources */}
                 <View style={styles.resourcesContainer}>
-                  {renderResourceBar(player.resources.health, player.resources.maxHealth, '#c02d28', 'heart')}
-                  {renderResourceBar(player.resources.mana, player.resources.maxMana, '#2846c0', 'water')}
-                  {renderResourceBar(player.resources.stamina, player.resources.maxStamina, '#28c04c', 'battery-full')}
+                  {renderResourceBar(
+                    player?.resources?.health || 0,
+                    player?.resources?.maxHealth || 100,
+                    '#c02d28',
+                    'heart'
+                  )}
+                  {renderResourceBar(
+                    player?.resources?.mana || 0,
+                    player?.resources?.maxMana || 50,
+                    '#2846c0',
+                    'water'
+                  )}
+                  {renderResourceBar(
+                    player?.resources?.stamina || 0,
+                    player?.resources?.maxStamina || 100,
+                    '#28c04c',
+                    'battery-full'
+                  )}
                 </View>
 
                 {/* Character stats */}
@@ -403,7 +418,7 @@ export default function HomeScreen() {
                 {/* Runes */}
                 <View style={styles.runesContainer}>
                   <FontAwesome5 name="coins" size={18} color="#D4AF37" />
-                  <Text style={styles.runesText}>{player.resources.runes.toLocaleString()} Runes</Text>
+                  <Text style={styles.runesText}>{(player?.resources?.runes || 0).toLocaleString()} Runes</Text>
                 </View>
 
                 {/* Active quests */}
