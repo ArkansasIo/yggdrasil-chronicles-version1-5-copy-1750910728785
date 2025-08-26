@@ -212,17 +212,20 @@ export default function HomeScreen() {
   const [autoSaveEnabled, setAutoSaveEnabled] = useState(true);
 
   const navigation = useNavigation<NavigationProp>();
+  const gameContext = useGameContext();
+
+  // Safely destructure with defaults
   const {
-    player,
-    createCharacter,
-    difficulty,
-    setDifficulty,
-    activeRegion,
-    activeQuests,
-    saveGame,
-    isLoading: contextLoading,
-    gameMessage
-  } = useGameContext();
+    player = null,
+    createCharacter = () => {},
+    difficulty = DifficultyMode.NORMAL,
+    setDifficulty = () => {},
+    activeRegion = null,
+    activeQuests = [],
+    saveGame = async () => {},
+    isLoading: contextLoading = false,
+    gameMessage = null
+  } = gameContext || {};
   
   // Simulate auto-save
   useEffect(() => {
