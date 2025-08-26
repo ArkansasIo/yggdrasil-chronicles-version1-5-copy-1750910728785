@@ -1216,16 +1216,24 @@ export const GameProvider = ({ children }: GameProviderProps) => {
           setPlayer(gameData.player);
           setActiveRegion(gameData.activeRegion || WorldRegion.LIMGRAVE);
           setDifficulty(gameData.difficulty || DifficultyMode.NORMAL);
-          setSettings(gameData.settings || settings);
+
+          // Only update settings if they exist in saved data
+          if (gameData.settings) {
+            setSettings(gameData.settings);
+          }
+
           setParty(gameData.party || null);
           setGuild(gameData.guild || null);
 
           setGameMessage('Game loaded successfully.');
         }
+      } else {
+        // No saved data, this is a fresh start
+        setGameMessage('Starting new game.');
       }
     } catch (error) {
       console.error('Load failed:', error);
-      setGameMessage('Load failed.');
+      setGameMessage('Could not load saved game, starting fresh.');
     } finally {
       setIsLoading(false);
     }
