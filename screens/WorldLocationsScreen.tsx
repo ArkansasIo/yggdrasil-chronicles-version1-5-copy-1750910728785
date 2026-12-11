@@ -414,7 +414,7 @@ export default function WorldLocationsScreen() {
     >
       <View style={[styles.locationIcon, { backgroundColor: getLocationTypeColor(item.type) }]}>
         <Ionicons
-          name={item.discovered ? LOCATION_TYPE_ICONS[item.type] : 'help'}
+          name={(item.discovered ? LOCATION_TYPE_ICONS[item.type] : 'help') as any}
           size={24}
           color={item.discovered ? "#fff" : "#666"}
         />
@@ -598,10 +598,6 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#D4AF37',
     marginBottom: 4,
-  },
-  statLabel: {
-    fontSize: 12,
-    color: '#A89968',
   },
   filtersContainer: {
     marginBottom: 16,
