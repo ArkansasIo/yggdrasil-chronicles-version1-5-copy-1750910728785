@@ -234,7 +234,7 @@ export default function WorldFastTravelScreen() {
                 style={[styles.filterButton, filteredRegion === region && styles.filterButtonActive]}
                 onPress={() => setFilteredRegion(region)}
               >
-                <Ionicons name={getRegionIcon(region)} size={16} color="#D4AF37" />
+                <Ionicons name={getRegionIcon(region) as any} size={16} color="#D4AF37" />
                 <Text style={[styles.filterText, filteredRegion === region && styles.filterTextActive]}>
                   {region}
                 </Text>
