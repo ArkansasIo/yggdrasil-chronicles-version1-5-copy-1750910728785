@@ -287,7 +287,7 @@ export default function HomeScreen() {
           ];
 
           if (availableScreens.includes(submenu.id)) {
-            navigation.navigate(submenu.id as keyof RootStackParamList);
+            navigation.navigate(submenu.id as never);
             toast.success(`Navigating to ${submenu.title}`);
           } else {
             toast.error('This feature is not yet implemented');
@@ -339,7 +339,7 @@ export default function HomeScreen() {
   // Render resource bar
   const renderResourceBar = (current: number, max: number, color: string, icon: string) => (
     <View style={styles.resourceBarContainer}>
-      <Ionicons name={icon} size={14} color={color} style={styles.resourceIcon} />
+      <Ionicons name={icon as any} size={14} color={color} style={styles.resourceIcon} />
       <View style={styles.resourceBarBackground}>
         <View 
           style={[
@@ -493,7 +493,7 @@ export default function HomeScreen() {
                 ]}
                 onPress={() => changeDifficulty(difficultyMode.mode)}
               >
-                <Ionicons name={difficultyMode.icon} size={24} color="#D4AF37" style={styles.difficultyIcon} />
+                <Ionicons name={difficultyMode.icon as any} size={24} color="#D4AF37" style={styles.difficultyIcon} />
                 <View style={styles.difficultyInfo}>
                   <Text style={styles.difficultyName}>{difficultyMode.mode}</Text>
                   <Text style={styles.difficultyDescription}>{difficultyMode.description}</Text>
