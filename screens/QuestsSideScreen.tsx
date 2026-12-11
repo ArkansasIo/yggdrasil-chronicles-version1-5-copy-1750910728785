@@ -538,13 +538,13 @@ export default function QuestsSideScreen() {
       <View style={styles.questHeader}>
         <View style={[styles.questTypeIcon, { backgroundColor: getQuestTypeColor(item.type) }]}>
           <Ionicons 
-            name={
+            name={(
               item.type === 'character' ? 'person' :
               item.type === 'exploration' ? 'compass' :
               item.type === 'combat' ? 'flash' :
               item.type === 'collection' ? 'albums' :
               item.type === 'mystery' ? 'help' : 'heart'
-            } 
+            ) as any} 
             size={20} 
             color="#fff" 
           />
