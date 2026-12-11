@@ -238,7 +238,7 @@ export default function CharacterClassesScreen() {
     setShowClassModal(false);
     
     // Navigate to character creation or home
-    navigation.navigate('Home');
+    navigation.navigate('Home' as never);
   };
 
   const renderClassModal = () => (
@@ -434,7 +434,7 @@ export default function CharacterClassesScreen() {
           <View style={styles.currentCharacterDetails}>
             <Text style={styles.currentCharacterName}>{player.name}</Text>
             <Text style={styles.currentCharacterClass}>
-              {player.characterClass} • Level {player.progress.level}
+              {player.class} • Level {player.progress.level}
             </Text>
             {player.subclass && (
               <Text style={styles.currentCharacterSubclass}>
