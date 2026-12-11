@@ -436,7 +436,7 @@ export default function CharacterInventoryScreen() {
             <Text style={styles.actionButtonText}>Sell All</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.actionButton}>
-            <Ionicons name="organize" size={20} color="#A89968" />
+            <Ionicons name="reorder-three" size={20} color="#A89968" />
             <Text style={styles.actionButtonText}>Auto-Sort</Text>
           </TouchableOpacity>
         </View>
@@ -486,16 +486,6 @@ const styles = StyleSheet.create({
   },
   statContainer: {
     alignItems: 'center',
-  },
-  statLabel: {
-    fontSize: 12,
-    color: '#A89968',
-    marginBottom: 4,
-  },
-  statValue: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#D4AF37',
   },
   categoriesContainer: {
     marginBottom: 16,
