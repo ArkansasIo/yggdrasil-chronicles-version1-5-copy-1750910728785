@@ -564,9 +564,6 @@ const styles = StyleSheet.create({
     color: '#D4AF37',
     letterSpacing: 1,
   },
-  createButton: {
-    padding: 8,
-  },
   tabsContainer: {
     flexDirection: 'row',
     marginBottom: 20,
