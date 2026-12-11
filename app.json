@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "Yggdrasil Chronicles",
+    "slug": "yggdrasil-chronicles",
+    "version": "1.5.0",
+    "orientation": "default",
+    "userInterfaceStyle": "dark",
+    "platforms": ["ios", "android", "web"],
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "experiments": {
+      "baseUrl": "/yggdrasil-chronicles-version1-5-copy-1750910728785"
+    }
+  }
+}
