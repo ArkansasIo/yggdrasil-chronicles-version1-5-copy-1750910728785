@@ -100,7 +100,7 @@ export default function DungeonDetailScreen() {
         `This dungeon requires at least ${dungeon.playerLimit.min} players. Would you like to find a group?`,
         [
           { text: 'Cancel', style: 'cancel' },
-          { text: 'Find Group', onPress: () => navigation.navigate('MultiplayerGroupFinder' as any) }
+          { text: 'Find Group', onPress: () => navigation.navigate('MultiplayerGroupFinder' as never) }
         ]
       );
       return;
@@ -403,6 +403,11 @@ const styles = StyleSheet.create({
   },
   backButton: {
     padding: 8,
+  },
+  backButtonText: {
+    color: '#D4AF37',
+    fontSize: 14,
+    fontWeight: 'bold',
   },
   title: {
     fontSize: 20,
