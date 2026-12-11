@@ -198,7 +198,7 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 
 function RootStack() {
   return (
-    <Stack.Navigator screenOptions={{
+    <Stack.Navigator id={undefined} screenOptions={{
       headerShown: false
     }}>
       <Stack.Screen name="Home" component={HomeScreen} />
