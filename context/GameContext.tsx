@@ -611,6 +611,8 @@ export const GameProvider = ({ children }: GameProviderProps) => {
           [Covenant.ERDTREE_SENTINELS]: 0,
           [Covenant.ROUNDTABLE_HOLD]: 0,
           [Covenant.FRENZIED_FLAME]: 0,
+          [Covenant.THREE_FINGERS]: 0,
+          [Covenant.DRAGON_COMMUNION]: 0,
         },
         discoveredRegions: [WorldRegion.LIMGRAVE],
         unlockedFastTravelPoints: ['first-step'],
