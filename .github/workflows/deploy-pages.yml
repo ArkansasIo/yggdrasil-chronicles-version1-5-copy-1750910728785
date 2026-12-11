@@ -27,6 +27,8 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Install Expo web runtime
+        run: npx expo install @expo/metro-runtime
       - name: Export Expo web build
         run: npx expo export --platform web
       - name: Add GitHub Pages route fallback
