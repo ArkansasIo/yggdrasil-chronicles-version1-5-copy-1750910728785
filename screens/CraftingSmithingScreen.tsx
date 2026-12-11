@@ -660,10 +660,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#3A3A3A',
   },
-  statItem: {
-    flex: 1,
-    alignItems: 'center',
-  },
   statNumber: {
     fontSize: 24,
     fontWeight: 'bold',
