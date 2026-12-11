@@ -9,7 +9,8 @@
     "android": "npx expo run:android",
     "ios": "npx expo run:ios",
     "web": "npx expo start --web",
-    "export:web": "expo export --platform web"
+    "export:web": "expo export --platform web",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@expo/vector-icons": "latest",
