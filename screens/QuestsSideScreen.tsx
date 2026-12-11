@@ -541,7 +541,7 @@ export default function QuestsSideScreen() {
             name={
               item.type === 'character' ? 'person' :
               item.type === 'exploration' ? 'compass' :
-              item.type === 'combat' ? 'sword' :
+              item.type === 'combat' ? 'flash' :
               item.type === 'collection' ? 'albums' :
               item.type === 'mystery' ? 'help' : 'heart'
             } 
@@ -611,7 +611,7 @@ export default function QuestsSideScreen() {
     </TouchableOpacity>
   );
 
-  const activeQuests = SIDE_QUESTS.filter(q => q.status === 'active').length;
+  const activeSideQuestCount = SIDE_QUESTS.filter(q => q.status === 'active').length;
   const completedQuests = SIDE_QUESTS.filter(q => q.status === 'completed').length;
   const availableQuests = SIDE_QUESTS.filter(q => q.status === 'available').length;
 
@@ -639,7 +639,7 @@ export default function QuestsSideScreen() {
         {/* Quest Stats */}
         <View style={styles.questStats}>
           <View style={styles.statItem}>
-            <Text style={styles.statNumber}>{activeQuests}</Text>
+            <Text style={styles.statNumber}>{activeSideQuestCount}</Text>
             <Text style={styles.statLabel}>Active</Text>
           </View>
           <View style={styles.statItem}>
@@ -853,10 +853,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginBottom: 8,
-  },
-  progressText: {
-    fontSize: 12,
-    color: '#A89968',
   },
   progressPercentage: {
     fontSize: 12,
