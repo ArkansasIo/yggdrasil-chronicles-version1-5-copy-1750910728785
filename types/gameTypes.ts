@@ -13,6 +13,7 @@ export enum CharacterClass {
   VAGABOND = 'Vagabond',
   PROPHET = 'Prophet',
   SAMURAI = 'Samurai',
+  HERO = 'Hero',
 }
 
 // Character Subclasses
@@ -66,6 +67,21 @@ export enum CharacterSubclass {
   RONIN = 'Ronin',
   KENSEI = 'Kensei',
   SHOGUN = 'Shogun',
+  DEMON_SLAYER = 'Demon Slayer',
+  SHADOW_WARRIOR = 'Shadow Warrior',
+  SPELLSWORD = 'Spellsword',
+  BATTLE_MAGE = 'Battle Mage',
+  DIVINE_KNIGHT = 'Divine Knight',
+  WILD_WARRIOR = 'Wild Warrior',
+  ASCETIC = 'Ascetic',
+  GUARDIAN = 'Guardian',
+  WEAPONMASTER = 'Weaponmaster',
+  BEAST_WARRIOR = 'Beast Warrior',
+  TRIBAL_CHIEF = 'Tribal Chief',
+  HUNTER = 'Hunter',
+  SCHOLAR = 'Scholar',
+  COSMIC_SORCERER = 'Cosmic Sorcerer',
+  DIVINE_HERALD = 'Divine Herald',
 }
 
 // Character Races
@@ -90,6 +106,8 @@ export enum Covenant {
   ERDTREE_SENTINELS = 'Erdtree Sentinels',
   ROUNDTABLE_HOLD = 'Roundtable Hold',
   FRENZIED_FLAME = 'Frenzied Flame',
+  THREE_FINGERS = 'Three Fingers',
+  DRAGON_COMMUNION = 'Dragon Communion',
 }
 
 // World Regions
@@ -108,6 +126,10 @@ export enum WorldRegion {
   NOKRON = 'Nokron, Eternal City',
   DEEPROOT_DEPTHS = 'Deeproot Depths',
   LAKE_OF_ROT = 'Lake of Rot',
+  STORMVEIL = 'Stormveil Castle',
+  LEYNDELL = 'Leyndell, Royal Capital',
+  LANDS_BETWEEN = 'The Lands Between',
+  UNDERGROUND = 'Underground Regions',
 }
 
 // Item Rarity
@@ -454,6 +476,7 @@ export interface PlayerCharacter {
   class: CharacterClass;
   subclass?: CharacterSubclass;
   covenant?: Covenant;
+  covenants?: Covenant[];
   stats: PlayerStats;
   resources: PlayerResources;
   progress: PlayerProgress;
