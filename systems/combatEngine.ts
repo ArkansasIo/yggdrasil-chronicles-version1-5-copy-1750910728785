@@ -4,7 +4,7 @@ import {selectBossTelegraph,type BossTelegraph} from './bossMechanics';
 
 export type CombatAction = 'light' | 'heavy' | 'skill' | 'dodge' | 'guard' | 'heal';
 export type Affliction = 'Hemorrhage' | 'Frostbite' | 'Poison';
-export interface CombatantState { health:number; maxHealth:number; stamina:number; maxStamina:number; focus:number; maxFocus:number; }
+export interface CombatantState { health:number; maxHealth:number; stamina:number; maxStamina:number; focus:number; maxFocus:number; shield:number; maxShield:number; }
 export interface CombatState {
   boss:BossEncounter; bossHealth:number; player:CombatantState; weapon:WeaponMastery;
   bossPoise:number; phaseIndex:number; turn:number; guarded:boolean; dodged:boolean;
@@ -22,11 +22,11 @@ export const COMBAT_ACTIONS:{id:CombatAction;label:string;cost:number;descriptio
 ];
 export function createCombat(bossId=BOSSES[0].id,weaponId=WEAPONS[0].id,buildStats?:BuildStats):CombatState {
  const boss=BOSSES.find(x=>x.id===bossId)||BOSSES[0], weapon=WEAPONS.find(x=>x.id===weaponId)||WEAPONS[0];
- const combatStats=buildStats||{strength:10,dexterity:10,vigor:10,endurance:10,intelligence:10,mind:10,faith:10,arcane:10,critical:0,guard:0,healing:0,fire:0,resistance:0,accuracy:0,health:0,focus:0,stamina:0,damage:0,power:0};
+ const combatStats=buildStats||{strength:10,dexterity:10,vigor:10,endurance:10,intelligence:10,mind:10,faith:10,arcane:10,critical:0,guard:0,healing:0,fire:0,resistance:0,accuracy:0,health:0,focus:0,stamina:0,damage:0,power:0,blockStaminaRestore:0,cooldownReduction:0,skillDamage:0,overhealShield:0};
  const maxHealth=1800+Math.max(0,combatStats.health)+Math.max(0,combatStats.vigor-10)*15;
  const maxStamina=100+Math.max(0,combatStats.stamina)+Math.max(0,combatStats.endurance-10)*2;
  const maxFocus=100+Math.max(0,combatStats.focus)+Math.max(0,combatStats.mind-10)*2;
- return {boss,bossHealth:boss.health,player:{health:maxHealth,maxHealth,stamina:maxStamina,maxStamina,focus:maxFocus,maxFocus},weapon,bossPoise:boss.poise,phaseIndex:0,turn:1,guarded:false,dodged:false,buildup:{Hemorrhage:0,Frostbite:0,Poison:0},defeated:false,victory:false,runes:0,log:[boss.name+' enters the arena. Read its tells and manage your stamina.'],combatStats,telegraph:selectBossTelegraph(boss.name,boss.phases[0],1),interruptBoss:false,bossStaggered:false};
+ return {boss,bossHealth:boss.health,player:{health:maxHealth,maxHealth,stamina:maxStamina,maxStamina,focus:maxFocus,maxFocus,shield:0,maxShield:Math.round(maxHealth*0.25)},weapon,bossPoise:boss.poise,phaseIndex:0,turn:1,guarded:false,dodged:false,buildup:{Hemorrhage:0,Frostbite:0,Poison:0},defeated:false,victory:false,runes:0,log:[boss.name+' enters the arena. Read its tells and manage your stamina.'],combatStats,telegraph:selectBossTelegraph(boss.name,boss.phases[0],1),interruptBoss:false,bossStaggered:false};
 }
 function append(state:CombatState,message:string):CombatState{return {...state,log:[message,...state.log].slice(0,8)};}
 function bossTurn(state:CombatState):CombatState {
@@ -40,21 +40,22 @@ function bossTurn(state:CombatState):CombatState {
  const mitigation=Math.min(0.75,Math.max(0,defense/(defense+180)));
  const countered=state.guarded&&attack.counter==='guard';
  const damage=countered?Math.max(1,Math.round(raw*0.18*(1-mitigation))):Math.max(1,Math.round(raw*(state.guarded?0.65:1)*(1-mitigation)));
- const health=clamp(state.player.health-damage,0,state.player.maxHealth);
- const staminaGain=countered?Math.round(state.player.maxStamina*0.02):18;
- const next={...state,guarded:false,dodged:false,interruptBoss:false,turn:state.turn+1,player:{...state.player,health,stamina:clamp(state.player.stamina+staminaGain,0,state.player.maxStamina)},defeated:health<=0};
+ const shieldDamage=Math.min(state.player.shield,damage);const remainingDamage=damage-shieldDamage;
+ const health=clamp(state.player.health-remainingDamage,0,state.player.maxHealth);
+ const staminaGain=countered?Math.round(state.player.maxStamina*(state.combatStats.blockStaminaRestore||2)/100):18;
+ const next={...state,guarded:false,dodged:false,interruptBoss:false,turn:state.turn+1,player:{...state.player,health,shield:state.player.shield-shieldDamage,stamina:clamp(state.player.stamina+staminaGain,0,state.player.maxStamina)},defeated:health<=0};
  return append({...next,telegraph:selectBossTelegraph(state.boss.name,state.boss.phases[state.phaseIndex],next.turn)},attack.name+' resolves for '+damage+' damage. '+(countered?'Well-timed guard! +'+staminaGain+' stamina.':health<=0?'You have fallen. Return to a Resting Beacon.':'You recover '+staminaGain+' stamina.'));
 }
 export function performCombatAction(state:CombatState,action:CombatAction):CombatState {
  if(state.victory||state.defeated)return state;
  if(action==='dodge'){if(state.player.stamina<22)return append(state,'Not enough stamina to dodge.');return bossTurn(append({...state,player:{...state.player,stamina:state.player.stamina-22},dodged:true},'You prepare a dodge roll.'));}
  if(action==='guard'){if(state.player.stamina<12)return append(state,'Not enough stamina to guard.');return bossTurn(append({...state,player:{...state.player,stamina:state.player.stamina-12},guarded:true},'You raise your guard.'));}
- if(action==='heal'){const health=clamp(state.player.health+650+Math.max(0,state.combatStats.healing)*8,0,state.player.maxHealth);if(health===state.player.health)return append(state,'Health is already full.');return bossTurn(append({...state,player:{...state.player,health}},'Crimson Flask restores '+(health-state.player.health)+' health.'));}
+ if(action==='heal'){const amount=650+Math.max(0,state.combatStats.healing)*8;const health=clamp(state.player.health+amount,0,state.player.maxHealth);const overflow=Math.max(0,state.player.health+amount-state.player.maxHealth);const shieldGain=Math.min(state.player.maxShield-state.player.shield,Math.round(overflow*Math.max(0,state.combatStats.overhealShield)/100));if(health===state.player.health&&shieldGain===0)return append(state,'Health and protective bloom are already full.');return bossTurn(append({...state,player:{...state.player,health,shield:state.player.shield+shieldGain}},'Crimson Flask restores '+(health-state.player.health)+' health'+(shieldGain?' and '+shieldGain+' protective shield':'')+'.'));}
  const staminaCost=action==='light'?18:action==='heavy'?32:14;
  if(state.player.stamina<staminaCost)return append(state,'Not enough stamina. Wait for recovery or use a lower-cost action.');
  if(action==='skill'&&state.player.focus<18)return append(state,'Not enough focus points for the weapon art.');
  const attributeScale=(state.weapon.scaling.strength||0)*Math.max(0,state.combatStats.strength-10)+(state.weapon.scaling.dexterity||0)*Math.max(0,state.combatStats.dexterity-10)+(state.weapon.scaling.intelligence||0)*Math.max(0,state.combatStats.intelligence-10)+(state.weapon.scaling.faith||0)*Math.max(0,state.combatStats.faith-10);
- const attackBase=state.weapon.baseDamage*(action==='light'?1:action==='heavy'?1.85:2.15)*(action==='skill'?1.15:1);
+ const attackBase=state.weapon.baseDamage*(action==='light'?1:action==='heavy'?1.85:2.15)*(action==='skill'?1.15*(1+Math.max(0,state.combatStats.skillDamage)/100):1);
  const buildMultiplier=1+Math.max(0,state.combatStats.damage+attributeScale*0.35)/100;
  const criticalBonus=state.combatStats.critical>0&&Math.random()<Math.min(0.5,state.combatStats.critical/100)?1.5:1;
  const damage=Math.max(1,Math.round(attackBase*buildMultiplier*criticalBonus));
@@ -73,5 +74,5 @@ export function performCombatAction(state:CombatState,action:CombatAction):Comba
  return bossTurn(next);
 }
 export function recoverAtBeacon(state:CombatState):CombatState {
- return {...state,player:{...state.player,health:state.player.maxHealth,stamina:state.player.maxStamina,focus:state.player.maxFocus},bossHealth:state.boss.health,bossPoise:state.boss.poise,phaseIndex:0,turn:1,guarded:false,dodged:false,buildup:{Hemorrhage:0,Frostbite:0,Poison:0},defeated:false,victory:false,runes:0,log:['You rest at a Wayfarer Beacon. Resources restored; the boss encounter has reset.'],telegraph:selectBossTelegraph(state.boss.name,state.boss.phases[0],1),interruptBoss:false,bossStaggered:false};
+ return {...state,player:{...state.player,health:state.player.maxHealth,stamina:state.player.maxStamina,focus:state.player.maxFocus,shield:0},bossHealth:state.boss.health,bossPoise:state.boss.poise,phaseIndex:0,turn:1,guarded:false,dodged:false,buildup:{Hemorrhage:0,Frostbite:0,Poison:0},defeated:false,victory:false,runes:0,log:['You rest at a Wayfarer Beacon. Resources restored; the boss encounter has reset.'],telegraph:selectBossTelegraph(state.boss.name,state.boss.phases[0],1),interruptBoss:false,bossStaggered:false};
 }
