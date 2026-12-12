@@ -1,3 +1,4 @@
+import {GEAR_CATALOG} from './contentCatalog';
 export const RAID_STORAGE_KEY='yggdrasil.raid-progression.v1';
 export type RaidRole='tank'|'healer'|'damage'|'support';
 export type RaidCounter='dodge'|'guard'|'interrupt'|'cleanse';
@@ -6,7 +7,7 @@ export type RaidWing={id:string;name:string;objective:string;bosses:RaidBoss[];}
 export type RaidDefinition={id:string;name:string;recommendedLevel:number;partySize:string;description:string;wings:RaidWing[];};
 const boss=(id:string,name:string,title:string,description:string,level:number,mechanics:RaidBoss['mechanics']):RaidBoss=>({id,name,title,description,level,mechanics});
 export const RAID_BOSS_LOOT:Record<string,string[]>={
- 'court-warden':['bastion-plate','oath-helm'], 'bell-of-depths':['moonwell-band','tide-pearl'],
+ 'court-warden':['bastion-plate','oath-helm'], 'bell-of-depths':['moonwell-band','rootheart-focus'],
  'court-magister':['moonwell-katana','moonwell-hood'], 'drowned-champion':['oath-gauntlets','oath-greaves'],
  'abyss-herald':['charm-of-the-deep-root','moonwell-charm'], 'drowned-sovereign':['oath-signet','rootheart-loop'],
  'ash-sentinel':['ashen-greatblade','oath-mantle'], 'choir-keeper':['moonwell-wraps','moonwell-boots'],
