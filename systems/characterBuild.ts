@@ -21,7 +21,7 @@ export function calculateCharacterBuild(armory:ArmoryState,advancement:Advanceme
  let gearPower=0;
  equippedItems.forEach(item=>{
   gearPower+=item.power;
-  item.affixes.forEach(affix=>readAffix(stats,affix));
+  item.affixes.forEach(affix=>applyGearAffix(stats,affix));
   const upgrade=advancement.gear[item.id];
   if(upgrade){gearPower+=Math.round(item.power*upgrade.quality*.015);stats.damage+=upgrade.temperRank*0.5+upgrade.masterworkRank;}
  });
