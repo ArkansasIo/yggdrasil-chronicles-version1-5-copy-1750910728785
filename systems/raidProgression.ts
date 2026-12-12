@@ -33,10 +33,7 @@ export const RAIDS:RaidDefinition[]=[
  {id:'eclipse-sanctum',name:'Eclipse Sanctum',recommendedLevel:120,partySize:'8–12',description:'Climb the eclipsed sanctuary and defeat the starless regent.',wings:[
   {id:'ashen-approach',name:'I • Ashen Approach',objective:'Secure the outer sanctum and extinguish its ward beacons.',bosses:[
    boss('ash-sentinel','Ashen Gate Sentinel','Sanctum Gatekeeper','A colossal sentinel guards the first eclipse seal.',120,[{name:'Cinder Sweep',counter:'dodge',warning:'Burning ash sweeps the platform.'},{name:'Gatebreaker',counter:'guard',warning:'The sentinel raises its greatblade.'}]),
-   boss('choir-keeper','Keeper of the Silent Choir','Choir Warden','A masked cantor weaponizes silence.',122,[{name:'Mute Canticle',counter:'interrupt',warning:'The keeper channels a raid-wide silence.'},{name:'Hollow Note',counter:'cleanse',warning:'A silence sigil attaches to the party.'}])
-  ]},
-  {id:'eclipse-engine','name':'II • Eclipse Engine',objective:'Disrupt the engine conduits and defeat its twin custodians.',bosses:[
-   boss('sun-custodian','Custodian of the Last Sun','Solar Custodian','A radiant guardian burns through defenses.',124,[{name:'Solar Lance',counter:'dodge',warning:'A focused lance marks the arena.'},{name:'Radiant Rupture',counter:'guard',warning:'A radiant shockwave is about to land.'}]),
+   boss('choir-keeper','Keeper of the Silent Choir','Choir Warden','A masked cantor weaponizes silence.',122,[{name:'Mute Canticle',counter:'interrupt',warning:'The keeper begins channeling a silence hymn.'}]),
    boss('moon-custodian','Custodian of the Hollow Moon','Lunar Custodian','A lunar shade binds targets with gravity.',126,[{name:'Gravity Well',counter:'cleanse',warning:'A gravity bind grips the party.'},{name:'Moonfall',counter:'interrupt',warning:'The custodian channels a falling moon.'}])
   ]},
   {id:'starless-regent','name':'III • Starless Regent',objective:'Break the regent’s eclipse shield and end the eternal night.',bosses:[
