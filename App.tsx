@@ -48,7 +48,6 @@ import {
   CharacterLoadoutsScreen,
 
   // World Screens
-  WorldRegionCodexScreen as WorldRegionCodexMenuScreen,
   WorldLocationsScreen,
   WorldFastTravelScreen,
   WorldCovenantsScreen,
