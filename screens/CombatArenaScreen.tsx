@@ -1,15 +1,21 @@
-import React,{useMemo,useState} from 'react';
+import React,{useEffect,useMemo,useState} from 'react';
 import {SafeAreaView,ScrollView,View,Text,TouchableOpacity,StyleSheet} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {Ionicons} from '@expo/vector-icons';
 import {BOSSES,WEAPONS} from '../systems/eldenSystems';
 import {COMBAT_ACTIONS,createCombat,performCombatAction,recoverAtBeacon,type CombatAction} from '../systems/combatEngine';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {ARMORY_STORAGE_KEY,createArmoryState,normalizeArmoryState} from '../systems/gameEconomy';
+import {ADVANCEMENT_STORAGE_KEY,createAdvancementState,normalizeAdvancementState} from '../systems/characterAdvancement';
+import {calculateCharacterBuild} from '../systems/characterBuild';
 const GOLD='#D4AF37',MUTED='#A89968',PANEL='#20202b';
 export default function CombatArenaScreen(){
  const navigation=useNavigation(); const [bossIndex,setBossIndex]=useState(0); const [weaponIndex,setWeaponIndex]=useState(0); const [flasks,setFlasks]=useState(3);
  const [battle,setBattle]=useState(()=>createCombat());
+ const [buildStats,setBuildStats]=useState(()=>calculateCharacterBuild(createArmoryState(),createAdvancementState()).stats);
+ useEffect(()=>{let active=true;Promise.all([AsyncStorage.getItem(ARMORY_STORAGE_KEY),AsyncStorage.getItem(ADVANCEMENT_STORAGE_KEY)]).then(([a,b])=>{if(!active)return;let armory=createArmoryState(),advancement=createAdvancementState();try{if(a)armory=normalizeArmoryState(JSON.parse(a));}catch(error){console.warn('Could not load armory for combat',error);}try{if(b)advancement=normalizeAdvancementState(JSON.parse(b));}catch(error){console.warn('Could not load advancement for combat',error);}const stats=calculateCharacterBuild(armory,advancement).stats;setBuildStats(stats);setBattle(createCombat(BOSSES[0].id,WEAPONS[0].id,stats));}).catch(error=>console.warn('Combat build load failed',error));return()=>{active=false;};},[]);
  const boss=BOSSES[bossIndex],weapon=WEAPONS[weaponIndex];
- const start=()=>{setFlasks(3);setBattle(createCombat(boss.id,weapon.id));};
+ const start=()=>{setFlasks(3);setBattle(createCombat(boss.id,weapon.id,buildStats));};
  const act=(action:CombatAction)=>{if(action==='heal'){if(flasks<=0)return;setFlasks(x=>x-1);}setBattle(current=>performCombatAction(current,action));};
  const phase=battle.boss.phases[battle.phaseIndex];
  const healthPct=useMemo(()=>Math.max(0,battle.bossHealth/battle.boss.health*100),[battle]);
@@ -18,7 +24,7 @@ export default function CombatArenaScreen(){
  return <SafeAreaView style={s.root}><View style={s.header}><TouchableOpacity onPress={()=>navigation.goBack()}><Ionicons name="chevron-back" size={24} color={GOLD}/></TouchableOpacity><View style={{flex:1}}><Text style={s.kicker}>YGGDRASIL • COMBAT TEST</Text><Text style={s.title}>BOSS ARENA</Text></View><Ionicons name="flame" size={24} color={GOLD}/></View>
  <ScrollView contentContainerStyle={s.content}>
  <Text style={s.section}>ENCOUNTER SETUP</Text><View style={s.card}><Text style={s.label}>BOSS ENCOUNTER</Text><View style={s.row}>{button('‹',()=>setBossIndex(x=>(x+BOSSES.length-1)%BOSSES.length))}<View style={{flex:1,justifyContent:'center'}}><Text style={s.name}>{boss.name}</Text><Text style={s.muted}>{boss.region} • Level {boss.level}</Text></View>{button('›',()=>setBossIndex(x=>(x+1)%BOSSES.length))}</View><Text style={s.label}>EQUIPPED WEAPON</Text><View style={s.row}>{button('‹',()=>setWeaponIndex(x=>(x+WEAPONS.length-1)%WEAPONS.length))}<View style={{flex:1,justifyContent:'center'}}><Text style={s.name}>{weapon.name}</Text><Text style={s.muted}>{weapon.category} • {weapon.damageType}</Text></View>{button('›',()=>setWeaponIndex(x=>(x+1)%WEAPONS.length))}</View>{button('BEGIN / RESET ENCOUNTER',start)}</View>
- <Text style={s.section}>BATTLE STATUS</Text><View style={s.card}><Text style={s.name}>{battle.boss.name}</Text><Text style={s.muted}>{phase?.name||'Defeated'} • Turn {battle.turn}</Text>{bar('BOSS HEALTH',battle.bossHealth,battle.boss.health,'#A83C43')}{bar('PLAYER HEALTH',battle.player.health,battle.player.maxHealth,'#3D9B67')}{bar('STAMINA',battle.player.stamina,battle.player.maxStamina,'#D4AF37')}{bar('FOCUS',battle.player.focus,battle.player.maxFocus,'#5798D1')}<Text style={s.muted}>Flasks: {flasks} • Boss poise: {battle.bossPoise}</Text>{battle.victory?<Text style={s.victory}>VICTORY • {battle.runes.toLocaleString()} runes earned</Text>:null}{battle.defeated?<Text style={s.defeat}>YOU HAVE FALLEN</Text>:null}</View>
+ <Text style={s.section}>BATTLE STATUS</Text><View style={s.card}><Text style={s.name}>{battle.boss.name}</Text><Text style={s.muted}>{phase?.name||'Defeated'} • Turn {battle.turn}</Text>{bar('BOSS HEALTH',battle.bossHealth,battle.boss.health,'#A83C43')}{bar('PLAYER HEALTH',battle.player.health,battle.player.maxHealth,'#3D9B67')}{bar('STAMINA',battle.player.stamina,battle.player.maxStamina,'#D4AF37')}{bar('FOCUS',battle.player.focus,battle.player.maxFocus,'#5798D1')}<Text style={s.muted}>Flasks: {flasks} • Boss poise: {battle.bossPoise}</Text><Text style={s.muted}>Build power: {buildStats.power.toLocaleString()} • Guard: {buildStats.guard} • Critical: {buildStats.critical}</Text>{battle.victory?<Text style={s.victory}>VICTORY • {battle.runes.toLocaleString()} runes earned</Text>:null}{battle.defeated?<Text style={s.defeat}>YOU HAVE FALLEN</Text>:null}</View>
  <Text style={s.section}>COMBAT COMMANDS</Text><View style={s.actions}>{COMBAT_ACTIONS.map(a=>button(a.label+'  •  '+a.cost+' STA',()=>act(a.id),battle.victory||battle.defeated||(a.id==='heal'&&flasks===0)))}</View>
  <View style={s.card}><Text style={s.name}>Boss tells & phase mechanics</Text>{phase?.mechanics.map(m=><Text key={m} style={s.body}>• {m}</Text>)}</View>
  <View style={s.card}><Text style={s.name}>Combat log</Text>{battle.log.map((line,i)=><Text key={i} style={s.log}>{line}</Text>)}{button('REST AT WAYFARER BEACON',()=>{setFlasks(3);setBattle(recoverAtBeacon(battle));})}</View>
