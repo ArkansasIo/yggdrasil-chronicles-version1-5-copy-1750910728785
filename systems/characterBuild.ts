@@ -8,12 +8,24 @@ export type ActiveSetBonus={setId:string;name:string;pieces:number;bonuses:strin
 const ATTRIBUTES=['strength','dexterity','vigor','endurance','intelligence','mind','faith','arcane'] as const;
 const emptyStats=():BuildStats=>({strength:10,dexterity:10,vigor:10,endurance:10,intelligence:10,mind:10,faith:10,arcane:10,critical:0,guard:0,healing:0,fire:0,resistance:0,accuracy:0,health:0,focus:0,stamina:0,damage:0,power:0});
 function addStat(stats:BuildStats,key:string,value:number){const normalized=key.toLowerCase();if(normalized in stats)(stats as any)[normalized]+=(Number.isFinite(value)?value:0);}
-function readAffix(stats:BuildStats,affix:string){
- const match=affix.match(/^\s*\+\s*(\d+(?:\.\d+)?)\s*([a-z ]+)\s*$/i);
+export function applyGearAffix(stats:BuildStats,affix:string){
+ const match=affix.match(/^\\s*\\+\\s*(\\d+(?:\\.\\d+)?)\\s*([a-z ]+)\\s*$/i);
  if(match){addStat(stats,match[2].trim(),Number(match[1]));return;}
- const named=affix.match(/^\s*\+?\s*([a-z ]+)\s*:\s*(\d+(?:\.\d+)?)\s*$/i);
- if(named)addStat(stats,named[1].trim(),Number(named[2]));
+ const named=affix.match(/^\\s*\\+?\\s*([a-z ]+)\\s*:\\s*(\\d+(?:\\.\\d+)?)\\s*$/i);
+ if(named){addStat(stats,named[1].trim(),Number(named[2]));return;}
+ const key=affix.toLowerCase();
+ const attribute=key.match(/^\\+(strength|dexterity|vigor|endurance|intelligence|mind|faith|arcane)$/);
+ if(attribute){addStat(stats,attribute[1],2);return;}
+ if(key.includes('all attributes')){ATTRIBUTES.forEach(attribute=>addStat(stats,attribute,1));return;}
+ if(key.includes('critical')){stats.critical+=3;return;}
+ if(key.includes('fire resistance')){stats.resistance+=4;return;}
+ if(key.includes('healing')){stats.healing+=3;return;}
+ if(key.includes('stamina')){stats.stamina+=5;return;}
+ if(key.includes('mana')||key.includes('focus')){stats.focus+=5;return;}
+ if(key.includes('damage reduction')||key.includes('guard')){stats.guard+=3;return;}
+ if(key.includes('bleed')||key.includes('poison')||key.includes('shock')){stats.damage+=2;}
 }
+
 export function calculateCharacterBuild(armory:ArmoryState,advancement:AdvancementState):{stats:BuildStats;gearPower:number;talismanPower:number;activeSets:ActiveSetBonus[];equippedItems:GearDefinition[]}{
  const stats=emptyStats();
  const equippedItems=Object.values(armory.equipped).map(id=>GEAR_CATALOG.find(item=>item.id===id)).filter((item):item is GearDefinition=>!!item);
