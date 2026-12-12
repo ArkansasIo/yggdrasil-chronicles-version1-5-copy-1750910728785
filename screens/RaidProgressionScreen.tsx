@@ -3,6 +3,7 @@ import {SafeAreaView,ScrollView,View,Text,TouchableOpacity,StyleSheet,ActivityIn
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useNavigation} from '@react-navigation/native';
 import {Ionicons} from '@expo/vector-icons';
+import {ARMORY_STORAGE_KEY,createArmoryState,normalizeArmoryState,type ArmoryState} from '../systems/gameEconomy';
 import {RAIDS,RAID_STORAGE_KEY,createRaidState,normalizeRaidState,startRaid,getActiveRaidBoss,resolveRaidMechanic,abandonRaid,getRaidLootName,type RaidState,type RaidRole,type RaidCounter} from '../systems/raidProgression';
 const GOLD='#D4AF37',MUTED='#A89968',PANEL='#20202b';
 const ROLES:{id:RaidRole;label:string;detail:string}[]=[{id:'tank',label:'TANK',detail:'Improves morale when guarding.'},{id:'healer',label:'HEALER',detail:'Improves morale when cleansing.'},{id:'damage',label:'DAMAGE',detail:'Improves morale when dodging.'},{id:'support',label:'SUPPORT',detail:'Improves morale when interrupting.'}];
@@ -10,13 +11,15 @@ const ACTIONS:{id:RaidCounter;label:string;detail:string}[]=[{id:'dodge',label:'
 export default function RaidProgressionScreen(){
  const navigation=useNavigation<any>();
  const [state,setState]=useState<RaidState>(createRaidState);
+ const [armory,setArmory]=useState<ArmoryState>(createArmoryState);
  const [selected,setSelected]=useState(RAIDS[0].id);
  const [role,setRole]=useState<RaidRole>('damage');
  const [partySize,setPartySize]=useState(8);
  const [ready,setReady]=useState(false);
  const [notice,setNotice]=useState('Select a raid, assign your role and form an expedition.');
- useEffect(()=>{let live=true;AsyncStorage.getItem(RAID_STORAGE_KEY).then(raw=>{if(live&&raw){try{const next=normalizeRaidState(JSON.parse(raw));setState(next);if(next.activeRaidId)setSelected(next.activeRaidId);}catch(error){console.warn('Raid save invalid',error);}}}).catch(error=>console.warn('Raid load failed',error)).finally(()=>{if(live)setReady(true);});return()=>{live=false;};},[]);
+ useEffect(()=>{let live=true;Promise.all([AsyncStorage.getItem(RAID_STORAGE_KEY),AsyncStorage.getItem(ARMORY_STORAGE_KEY)]).then(([raw,armoryRaw])=>{if(live){if(raw){try{const next=normalizeRaidState(JSON.parse(raw));setState(next);if(next.activeRaidId)setSelected(next.activeRaidId);}catch(error){console.warn('Raid save invalid',error);}}if(armoryRaw){try{setArmory(normalizeArmoryState(JSON.parse(armoryRaw)));}catch(error){console.warn('Armory save invalid',error);}}}}).catch(error=>console.warn('Raid load failed',error)).finally(()=>{if(live)setReady(true);});return()=>{live=false;};},[]);
  useEffect(()=>{if(ready)AsyncStorage.setItem(RAID_STORAGE_KEY,JSON.stringify(state)).catch(error=>console.warn('Raid save failed',error));},[state,ready]);
+ useEffect(()=>{if(ready)AsyncStorage.setItem(ARMORY_STORAGE_KEY,JSON.stringify(armory)).catch(error=>console.warn('Armory save failed',error));},[armory,ready]);
  const run=state.activeRaidId?state.runs[state.activeRaidId]:undefined;
  const raid=RAIDS.find(item=>item.id===(run?.raidId||selected))||RAIDS[0];
  const wing=run?raid.wings[run.wingIndex]:undefined;
@@ -25,7 +28,7 @@ export default function RaidProgressionScreen(){
  const mechanic=boss&&progress?boss.mechanics[progress.attempts%boss.mechanics.length]:undefined;
  const button=(label:string,onPress:()=>void,disabled=false)=><TouchableOpacity onPress={onPress} disabled={disabled} style={[s.button,disabled&&s.disabled]}><Text style={s.buttonText}>{label}</Text></TouchableOpacity>;
  const begin=(id:string)=>{const result=startRaid(state,id,role,partySize);setNotice(result.message);if(result.ok){setState(result.state);setSelected(id);}};
- const act=(action:RaidCounter)=>{const result=resolveRaidMechanic(state,action);setNotice(result.message);if(result.ok)setState(result.state);};
+ const act=(action:RaidCounter)=>{const result=resolveRaidMechanic(state,action);setNotice(result.message);if(result.ok){const before=state.activeRaidId?state.runs[state.activeRaidId]?.lootDrops.length||0:0;const afterRun=result.state.activeRaidId?result.state.runs[result.state.activeRaidId]:state.activeRaidId?result.state.runs[state.activeRaidId]:undefined;const newDrops=afterRun?.lootDrops.slice(before)||[];if(newDrops.length){setArmory(current=>{const items={...current.items};newDrops.forEach(itemId=>{const owned=items[itemId];items[itemId]={id:itemId,quantity:(owned?.quantity||0)+1,rolls:owned?.rolls||[]};});return {...current,items};});setNotice(result.message+' '+newDrops.length+' gear item(s) added to your armory.');}setState(result.state);}};
  if(!ready)return <SafeAreaView style={s.root}><ActivityIndicator color={GOLD}/></SafeAreaView>;
  return <SafeAreaView style={s.root}>
   <View style={s.header}><TouchableOpacity onPress={()=>navigation.goBack()}><Ionicons name="arrow-back" size={22} color={GOLD}/></TouchableOpacity><View style={{flex:1}}><Text style={s.kicker}>ENDGAME • PARTY CONTENT</Text><Text style={s.title}>RAID PROGRESSION</Text></View><Ionicons name="people" size={22} color={GOLD}/></View>
@@ -33,13 +36,14 @@ export default function RaidProgressionScreen(){
    <View style={s.summary}><Text style={s.summaryTitle}>MULTI-WING RAID OPERATIONS</Text><Text style={s.desc}>Two original raids, three wings each and six boss encounters per raid. Learn the telegraph, answer mechanics and earn wing checkpoints. This is a local party simulation, not live matchmaking.</Text><Text style={s.notice}>{notice}</Text></View>
    {run&&boss&&wing&&progress&&mechanic?<View style={s.card}>
     <Text style={s.kicker}>ACTIVE RAID • {run.partySize}-PLAYER PARTY • {run.role.toUpperCase()}</Text><Text style={s.name}>{raid.name}</Text><Text style={s.wing}>{wing.name}</Text><Text style={s.desc}>{wing.objective}</Text>
-    <View style={s.line}><Text style={s.meta}>WING {run.wingIndex+1}/{raid.wings.length}</Text><Text style={s.meta}>PARTY MORALE {run.morale}%</Text></View><View style={s.track}><View style={[s.fill,{width:run.morale+'%'}]}/></View>
-    <View style={s.boss}><Text style={s.kicker}>CURRENT GUARDIAN • LEVEL {boss.level}</Text><Text style={s.bossName}>{boss.name}</Text><Text style={s.meta}>{boss.title.toUpperCase()}</Text><Text style={s.desc}>{boss.description}</Text>
+    <View style={s.line}><Text style={s.meta}>WING {run.wingIndex+1}/{raid.wings.length}</Text><Text style={s.meta}>PARTY MORALE {run.morale}%</Text></View>
+    <Text style={s.meta}>PARTY HEALTH {run.partyHealth}% • TANK THREAT {run.tankThreat} • HEALING DONE {run.healingDone}</Text><View style={s.track}><View style={[s.fill,{width:run.morale+'%'}]}/></View>
+    <View style={s.boss}><Text style={s.kicker}>CURRENT GUARDIAN • LEVEL {boss.level}</Text><Text style={s.bossName}>{boss.name}</Text><Text style={s.meta}>{boss.title.toUpperCase()} • PHASE: {boss.phases[run.bossPhase]||boss.phases[0]}</Text><Text style={s.desc}>{boss.description}</Text>
      <Text style={s.warning}>TELEGRAPH: {mechanic.name.toUpperCase()}</Text><Text style={s.desc}>{mechanic.warning}</Text><Text style={s.meta}>SUCCESSFUL RESPONSES {progress.successes}/3 • ATTEMPTS {progress.attempts}</Text>
      <View style={s.actions}>{ACTIONS.map(action=><View key={action.id} style={{flex:1,minWidth:'44%'}}>{button(action.label+' · '+action.detail,()=>act(action.id))}</View>)}</View>
     </View>
     <Text style={s.section}>WING CHECKPOINTS</Text>{raid.wings.map((item,index)=><View key={item.id} style={s.checkpoint}><Text style={s.name}>{item.name}</Text><Text style={s.meta}>{index<run.wingIndex?'CLEARED':index===run.wingIndex?'IN PROGRESS':'LOCKED'}</Text></View>)}
-    <Text style={s.section}>BOSS LOOT COLLECTION • {run.lootDrops.length}</Text>{run.lootDrops.length?run.lootDrops.map((itemId,index)=><Text key={itemId+'-'+index} style={s.log}>◆ {getRaidLootName(itemId)}</Text>):<Text style={s.desc}>Defeat raid guardians to earn boss-specific gear drops.</Text>}<Text style={s.section}>RAID LOG</Text>{run.log.map((entry,index)=><Text key={index} style={s.log}>• {entry}</Text>)}
+    <Text style={s.section}>BOSS LOOT COLLECTION • {run.lootDrops.length} • ARMORY ITEMS {Object.values(armory.items).reduce((sum,item)=>sum+item.quantity,0)}</Text>{run.lootDrops.length?run.lootDrops.map((itemId,index)=><Text key={itemId+'-'+index} style={s.log}>◆ {getRaidLootName(itemId)}</Text>):<Text style={s.desc}>Defeat raid guardians to earn boss-specific gear drops.</Text>}<Text style={s.section}>RAID LOG</Text>{run.log.map((entry,index)=><Text key={index} style={s.log}>• {entry}</Text>)}
     {button('ABANDON RAID (KEEP CHECKPOINTS)',()=>{setState(abandonRaid(state));setNotice('Raid abandoned. Defeated guardians remain cleared in this local save.');})}
    </View>:null}
    {!run?<><Text style={s.section}>AVAILABLE RAIDS</Text>{RAIDS.map(item=>{const prior=state.runs[item.id];const cleared=prior?Object.values(prior.bossProgress).filter(p=>p.defeated).length:0;return <TouchableOpacity key={item.id} onPress={()=>setSelected(item.id)} style={[s.card,selected===item.id&&s.selected]}><Text style={s.name}>{item.name}</Text><Text style={s.meta}>LEVEL {item.recommendedLevel} • {item.partySize} PLAYERS • 3 WINGS • 6 BOSSES</Text><Text style={s.desc}>{item.description}</Text><Text style={s.meta}>{cleared}/6 GUARDIANS DEFEATED{prior?.completed?' • RAID CLEARED':''}</Text>{selected===item.id?<><Text style={s.section}>CHOOSE YOUR RAID ROLE</Text><View style={s.roles}>{ROLES.map(item=><TouchableOpacity key={item.id} onPress={()=>setRole(item.id)} style={[s.role,role===item.id&&s.roleSelected]}><Text style={s.roleTitle}>{item.label}</Text><Text style={s.desc}>{item.detail}</Text></TouchableOpacity>)}</View><View style={s.line}><Text style={s.meta}>PARTY SIZE</Text><Text style={s.meta}>{partySize} / 12</Text></View><View style={s.actions}>{button('−',()=>setPartySize(x=>Math.max(8,x-1)),partySize<=8)}{button('+',()=>setPartySize(x=>Math.min(12,x+1)),partySize>=12)}</View>{button(prior&&Object.values(prior.bossProgress).some(p=>p.defeated)?'RESUME RAID CHECKPOINT':'FORM RAID PARTY',()=>begin(item.id))}</>:null}</TouchableOpacity>;})}</>:null}
