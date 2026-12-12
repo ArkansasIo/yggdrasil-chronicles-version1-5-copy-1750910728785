@@ -7,7 +7,7 @@ import { GameProvider } from './context/GameContext';
 import ErrorBoundary from './components/ErrorBoundary';
 
 // Import existing screens
-import HomeScreen from "./screens/HomeScreen"
+import HomeScreen from "./screens/HomeScreen"\nimport LegacySystemsScreen from "./screens/LegacySystemsScreen"
 import CharacterStatsScreen from "./screens/CharacterStatsScreen"
 import CharacterScreen from "./screens/CharacterScreen"
 import CombatScreen from "./screens/CombatScreen"
@@ -106,7 +106,7 @@ import {
 
 // Define the navigation types
 export type RootStackParamList = {
-  Home: undefined;
+  Home: undefined;\n  LegacySystems: undefined;
   
   // Character screens
   CharacterStats: undefined;
@@ -201,7 +201,7 @@ function RootStack() {
     <Stack.Navigator id={undefined} screenOptions={{
       headerShown: false
     }}>
-      <Stack.Screen name="Home" component={HomeScreen} />
+      <Stack.Screen name="Home" component={HomeScreen} />\n      <Stack.Screen name="LegacySystems" component={LegacySystemsScreen} />
 
       {/* Character screens */}
       <Stack.Screen name="CharacterStats" component={CharacterStatsScreen} />
