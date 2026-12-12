@@ -53,9 +53,9 @@ export function claimEncounterReward(state:RewardState,encounterId:string,random
 
 export type GearSet={id:string;name:string;pieces:string[];twoPiece:string;fourPiece:string;sixPiece?:string};
 export const GEAR_SETS:GearSet[]=[
- {id:'first-oath',name:'Regalia of the First Oath',pieces:['bastion-plate','oath-helm','oath-gauntlets','oath-greaves','oath-mantle','oath-signet'],twoPiece:'Guard strength +5%.',fourPiece:'Successful blocks restore 2% maximum stamina.',sixPiece:'Casting a ward grants nearby allies damage reduction.'},
- {id:'moonwell',name:'Vestments of the Moonwell',pieces:['moonwell-katana','moonwell-hood','moonwell-wraps','moonwell-boots','moonwell-charm','moonwell-band'],twoPiece:'Critical chance +3%.',fourPiece:'Critical hits reduce the next skill cooldown.',sixPiece:'Marked targets take increased skill damage.'},
- {id:'rootheart',name:'Reliquary of the Rootheart',pieces:['rootheart-focus','rootheart-robe','rootheart-gloves','rootheart-sandals','charm-of-the-deep-root','rootheart-loop'],twoPiece:'Healing done +4%.',fourPiece:'Overhealing creates a brief protective bloom.',sixPiece:'Reviving an ally grants both players a short-lived ward.'}
+ {id:'first-oath',name:'Regalia of the First Oath',pieces:['bastion-plate','oath-helm','oath-gauntlets','oath-greaves','oath-mantle','oath-signet'],twoPiece:'Guard strength +5%.',fourPiece:'Successful blocks restore 2% maximum stamina.',sixPiece:'Gain +8 personal guard; party-wide ward effects require multiplayer combat.'},
+ {id:'moonwell',name:'Vestments of the Moonwell',pieces:['moonwell-katana','moonwell-hood','moonwell-wraps','moonwell-boots','moonwell-charm','moonwell-band'],twoPiece:'Critical chance +3%.',fourPiece:'Weapon art cooldown is reduced by 20%.',sixPiece:'Weapon art damage increases by 8%; marked-target effects remain a future mechanic.'},
+ {id:'rootheart',name:'Reliquary of the Rootheart',pieces:['rootheart-focus','rootheart-robe','rootheart-gloves','rootheart-sandals','charm-of-the-deep-root','rootheart-loop'],twoPiece:'Healing done +4%.',fourPiece:'Overhealing creates a brief protective bloom.',sixPiece:'Healing power increases by another 8%; revive wards require party combat.'}
 ];
 export function getSetBonus(set:GearSet,equippedIds:string[]):{count:number;bonuses:string[]} {
  const count=set.pieces.filter(id=>equippedIds.includes(id)).length;
