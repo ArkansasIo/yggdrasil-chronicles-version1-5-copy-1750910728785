@@ -41,6 +41,7 @@ const MAIN_MENUS = [
     icon: 'person',
     submenus: [
       { id: 'CharacterStats', title: 'Stats & Attributes', icon: 'stats-chart', level: 1 },
+      { id: 'CharacterBuild', title: 'Build Power & Set Bonuses', icon: 'shield-checkmark', level: 1 },
       { id: 'CharacterEquipment', title: 'Equipment & Armaments', icon: 'shield', level: 1 },
       { id: 'CharacterSkills', title: 'Skills & Incantations', icon: 'flash', level: 2 },
       { id: 'CharacterInventory', title: 'Inventory', icon: 'briefcase', level: 1 },
@@ -288,7 +289,7 @@ export default function HomeScreen() {
         try {
           // Check if the screen exists in the navigation stack
           const availableScreens = [
-            'Home', 'CharacterStats', 'CharacterEquipment', 'CharacterSkills',
+            'Home', 'CharacterStats', 'CharacterBuild', 'CharacterEquipment', 'CharacterSkills',
             'CharacterInventory', 'ArmoryCodex', 'ArmoryWorkshop', 'RelicMastery', 'EncounterRewards', 'EndgameSystems', 'CharacterStatus', 'CharacterLeveling',
             'CharacterClasses', 'CharacterRaces', 'CharacterSubclasses',
             'CharacterCustomization', 'CharacterLoadouts', 'LegacySystems', 'CombatArena', 'GameModes'
