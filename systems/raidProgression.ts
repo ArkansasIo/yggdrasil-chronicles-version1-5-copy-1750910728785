@@ -49,7 +49,7 @@ export function normalizeRaidState(raw:any):RaidState{
   bossIds.forEach(bid=>{const p=value.bossProgress?.[bid];progress[bid]={attempts:Math.max(0,Math.floor(Number(p?.attempts)||0)),successes:Math.max(0,Math.floor(Number(p?.successes)||0)),defeated:!!p?.defeated};});
   const wi=Math.max(0,Math.min(raid.wings.length-1,Math.floor(Number(value.wingIndex)||0)));
   const bi=Math.max(0,Math.min(raid.wings[wi].bosses.length-1,Math.floor(Number(value.bossIndex)||0)));
-  runs[id]={raidId:id,role:['tank','healer','damage','support'].includes(value.role)?value.role:'damage',wingIndex:wi,bossIndex:bi,bossProgress:progress,partySize:Math.max(8,Math.min(12,Math.floor(Number(value.partySize)||8))),morale:Math.max(0,Math.min(100,Number(value.morale)||100)),startedAt:Number(value.startedAt)||Date.now(),completed:!!value.completed,log:Array.isArray(value.log)?value.log.slice(0,40):[]};
+  runs[id]={raidId:id,role:['tank','healer','damage','support'].includes(value.role)?value.role:'damage',wingIndex:wi,bossIndex:bi,bossProgress:progress,partySize:Math.max(8,Math.min(12,Math.floor(Number(value.partySize)||8))),morale:Math.max(0,Math.min(100,Number.isFinite(Number(value.morale))?Number(value.morale):100)),startedAt:Number(value.startedAt)||Date.now(),completed:!!value.completed,log:Array.isArray(value.log)?value.log.slice(0,40):[]};
  });
  const active=typeof raw.activeRaidId==='string'&&runs[raw.activeRaidId]&&!runs[raw.activeRaidId].completed?raw.activeRaidId:null;
  return {schemaVersion:1,runs,activeRaidId:active};
@@ -68,7 +68,7 @@ export function startRaid(state:RaidState,raidId:string,role:RaidRole,partySize=
  return {state:{...state,runs:{...state.runs,[raidId]:run},activeRaidId:raidId},ok:true,message:'Raid expedition formed.'};
 }
 export function getActiveRaidBoss(run:RaidRun):RaidBoss|undefined{const raid=RAIDS.find(r=>r.id===run.raidId);return raid?.wings[run.wingIndex]?.bosses[run.bossIndex];}
-export function resolveRaidMechanic(state:RaidState,action:RaidCounter):{state:RaidState;ok:boolean;message:string;bossDefeated?:boolean;wingCleared?:boolean;raidCompleted?:boolean}{
+export function resolveRaidMechanic(state:RaidState,action:RaidCounter):{state:RaidState;ok:boolean;message:string;bossDefeated?:boolean;wingCleared?:boolean;raidCompleted?:boolean;wiped?:boolean}{
  const id=state.activeRaidId,run=id?state.runs[id]:undefined,raid=RAIDS.find(r=>r.id===id),boss=run?getActiveRaidBoss(run):undefined;
  if(!run||!raid||!boss||run.completed)return {state,ok:false,message:'No active raid encounter.'};
  const progress=run.bossProgress[boss.id]||{attempts:0,successes:0,defeated:false};if(progress.defeated)return {state,ok:false,message:'This guardian is already defeated.'};
@@ -81,8 +81,9 @@ export function resolveRaidMechanic(state:RaidState,action:RaidCounter):{state:R
  let wingIndex=run.wingIndex,bossIndex=run.bossIndex,completed=false;
  if(defeated){const lastBoss=bossIndex===raid.wings[wingIndex].bosses.length-1;if(lastBoss){wingIndex++;bossIndex=0;if(wingIndex>=raid.wings.length)completed=true;}else bossIndex++;}
  const nextRun:RaidRun={...run,wingIndex:completed?run.wingIndex:wingIndex,bossIndex:completed?run.bossIndex:bossIndex,bossProgress:{...run.bossProgress,[boss.id]:nextProgress},morale,completed,log:[(success?'Mechanic answered correctly: ':'Mechanic failed: ')+mechanic.name+'. '+(defeated?'Guardian defeated.':success?successes+'/3 successful mechanics.':'Party morale -18.'),...run.log].slice(0,40)};
- const nextState={...state,runs:{...state.runs,[id]:nextRun},activeRaidId:completed?null:id};
- return {state:nextState,ok:true,message:(success?'Correct response. ':'Incorrect response. ')+(defeated?'Boss defeated.':successes+'/3 successful responses required.'),bossDefeated:defeated,wingCleared:defeated&&bossIndex===raid.wings[run.wingIndex].bosses.length-1,raidCompleted:completed};
+ const wiped=morale<=0;
+ const nextState={...state,runs:{...state.runs,[id]:nextRun],activeRaidId:completed||wiped?null:id};
+ return {state:nextState,ok:true,message:(success?'Correct response. ':'Incorrect response. ')+(defeated?'Boss defeated.':successes+'/3 successful responses required.')+(wiped?' Party morale depleted; raid wiped. Resume from the current checkpoint.':''),bossDefeated:defeated,wingCleared:defeated&&bossIndex===raid.wings[run.wingIndex].bosses.length-1,raidCompleted:completed,wiped};
 }
 export function abandonRaid(state:RaidState):RaidState{
  const id=state.activeRaidId,run=id?state.runs[id]:undefined;if(!id||!run)return state;
