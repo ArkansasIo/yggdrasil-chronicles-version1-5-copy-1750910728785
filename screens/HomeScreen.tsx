@@ -137,6 +137,7 @@ const MAIN_MENUS = [
       { id: 'ArmoryCodex', title: 'Armory & World Codex', icon: 'book', level: 1 },
       { id: 'ArmoryWorkshop', title: 'Armory & Forge', icon: 'hammer', level: 1 },
       { id: 'RelicMastery', title: 'Talismans & Gear Mastery', icon: 'diamond', level: 1 },
+      { id: 'EncounterRewards', title: 'Dungeon & Raid Rewards', icon: 'trophy', level: 1 },
       { id: 'EndgameSystems', title: 'Loot, Professions & Mastery', icon: 'trophy', level: 1 },
       { id: 'ItemsArmor', title: 'Armor & Apparel', icon: 'shield', level: 1 },
       { id: 'ItemsConsumables', title: 'Consumables', icon: 'flask', level: 1 },
@@ -288,7 +289,7 @@ export default function HomeScreen() {
           // Check if the screen exists in the navigation stack
           const availableScreens = [
             'Home', 'CharacterStats', 'CharacterEquipment', 'CharacterSkills',
-            'CharacterInventory', 'ArmoryCodex', 'ArmoryWorkshop', 'RelicMastery', 'EndgameSystems', 'CharacterStatus', 'CharacterLeveling',
+            'CharacterInventory', 'ArmoryCodex', 'ArmoryWorkshop', 'RelicMastery', 'EncounterRewards', 'EndgameSystems', 'CharacterStatus', 'CharacterLeveling',
             'CharacterClasses', 'CharacterRaces', 'CharacterSubclasses',
             'CharacterCustomization', 'CharacterLoadouts', 'LegacySystems', 'CombatArena', 'GameModes'
           ];
