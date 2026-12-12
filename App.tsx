@@ -13,6 +13,7 @@ import CombatArenaScreen from "./screens/CombatArenaScreen"
 import GameModesScreen from "./screens/GameModesScreen"
 import ArmoryCodexScreen from "./screens/ArmoryCodexScreen"
 import ArmoryWorkshopScreen from "./screens/ArmoryWorkshopScreen"
+import RelicMasteryScreen from "./screens/RelicMasteryScreen"
 import EndgameSystemsScreen from "./screens/EndgameSystemsScreen"
 import CharacterStatsScreen from "./screens/CharacterStatsScreen"
 import CharacterScreen from "./screens/CharacterScreen"
@@ -118,6 +119,7 @@ export type RootStackParamList = {
   GameModes: undefined;
   ArmoryCodex: undefined;
   ArmoryWorkshop: undefined;
+  RelicMastery: undefined;
   EndgameSystems: undefined;
   
   // Character screens
@@ -219,6 +221,7 @@ function RootStack() {
       <Stack.Screen name="GameModes" component={GameModesScreen} />
       <Stack.Screen name="ArmoryCodex" component={ArmoryCodexScreen} />
       <Stack.Screen name="ArmoryWorkshop" component={ArmoryWorkshopScreen} />
+      <Stack.Screen name="RelicMastery" component={RelicMasteryScreen} />
       <Stack.Screen name="EndgameSystems" component={EndgameSystemsScreen} />
 
       {/* Character screens */}
