@@ -1,0 +1,38 @@
+import {rollLootTable,type LootRoll} from './characterAdvancement';
+export const REWARD_STORAGE_KEY='yggdrasil.encounter-rewards.v1';
+export type EncounterReward={id:string;name:string;kind:'dungeon'|'raid'|'trial';level:number;partySize:string;description:string;currency:number;lootCount:number;weekly?:boolean};
+export const ENCOUNTER_REWARDS:EncounterReward[]=[
+ {id:'mireglass-hollow',name:'Mireglass Hollow',kind:'dungeon',level:15,partySize:'2–4',description:'Track the glass-backed predator through a drowned forest shrine.',currency:120,lootCount:1},
+ {id:'lantern-archive',name:'The Lantern Archive',kind:'dungeon',level:30,partySize:'2–4',description:'Break the bell-keeper’s silence wards and reclaim the sealed stacks.',currency:180,lootCount:1},
+ {id:'cinder-vault',name:'Cinder Vault',kind:'dungeon',level:45,partySize:'2–4',description:'Survive the furnace galleries and defeat the Cinderbound Veteran.',currency:240,lootCount:2},
+ {id:'rootheart-caldera',name:'Rootheart Caldera',kind:'dungeon',level:60,partySize:'2–4',description:'Challenge the drake inside a living volcanic crater.',currency:320,lootCount:2},
+ {id:'drowned-court',name:'Court of the Drowned Crown',kind:'raid',level:90,partySize:'8–12',description:'A multi-wing raid against the spectral court beneath the black tide.',currency:900,lootCount:3,weekly:true},
+ {id:'eclipse-sanctum',name:'Eclipse Sanctum',kind:'raid',level:120,partySize:'8–12',description:'A final trial of coordination, positioning and phase mastery.',currency:1400,lootCount:4,weekly:true},
+ {id:'rootbound-gauntlet',name:'Rootbound Gauntlet',kind:'trial',level:75,partySize:'6–8',description:'A timed sequence of escalating elite encounters.',currency:500,lootCount:2}
+];
+export type RewardClaim={encounterId:string;claimedAt:number;currency:number;loot:LootRoll[]};
+export type RewardState={schemaVersion:1;currency:number;claims:Record<string,RewardClaim>;loot:LootRoll[]};
+export const createRewardState=():RewardState=>({schemaVersion:1,currency:0,claims:{},loot:[]});
+export function normalizeRewardState(raw:any):RewardState {
+ const base=createRewardState();if(!raw||typeof raw!=='object')return base;
+ return {schemaVersion:1,currency:Math.max(0,Math.floor(Number(raw.currency)||0)),claims:raw.claims&&typeof raw.claims==='object'?raw.claims:{},loot:Array.isArray(raw.loot)?raw.loot.slice(-100):[]};
+}
+export function claimEncounterReward(state:RewardState,encounterId:string,random:()=>number=Math.random):{state:RewardState;ok:boolean;message:string;claim?:RewardClaim} {
+ const encounter=ENCOUNTER_REWARDS.find(x=>x.id===encounterId);
+ if(!encounter)return {state,ok:false,message:'Encounter reward not found.'};
+ if(state.claims[encounterId])return {state,ok:false,message:'This encounter reward has already been claimed.'};
+ const loot=Array.from({length:encounter.lootCount},()=>rollLootTable(encounter.level,random));
+ const claim:RewardClaim={encounterId,claimedAt:Date.now(),currency:encounter.currency,loot};
+ return {state:{...state,currency:state.currency+encounter.currency,claims:{...state.claims,[encounterId]:claim},loot:[...state.loot,...loot].slice(-100)},ok:true,message:'Reward claimed: '+encounter.currency+' crowns and '+loot.length+' loot item(s).',claim};
+}
+export type GearSet={id:string;name:string;pieces:string[];twoPiece:string;fourPiece:string;sixPiece?:string};
+export const GEAR_SETS:GearSet[]=[
+ {id:'first-oath',name:'Regalia of the First Oath',pieces:['bastion-plate','oath-helm','oath-gauntlets','oath-greaves','oath-mantle','oath-signet'],twoPiece:'Guard strength +5%.',fourPiece:'Successful blocks restore 2% maximum stamina.',sixPiece:'Casting a ward grants nearby allies damage reduction.'},
+ {id:'moonwell',name:'Vestments of the Moonwell',pieces:['moonwell-katana','moonwell-hood','moonwell-wraps','moonwell-boots','moonwell-charm','moonwell-band'],twoPiece:'Critical chance +3%.',fourPiece:'Critical hits reduce the next skill cooldown.',sixPiece:'Marked targets take increased skill damage.'},
+ {id:'rootheart',name:'Reliquary of the Rootheart',pieces:['rootheart-focus','rootheart-robe','rootheart-gloves','rootheart-sandals','charm-of-the-deep-root','rootheart-loop'],twoPiece:'Healing done +4%.',fourPiece:'Overhealing creates a brief protective bloom.',sixPiece:'Reviving an ally grants both players a short-lived ward.'}
+];
+export function getSetBonus(set:GearSet,equippedIds:string[]):{count:number;bonuses:string[]} {
+ const count=set.pieces.filter(id=>equippedIds.includes(id)).length;
+ const bonuses:string[]=[];if(count>=2)bonuses.push(set.twoPiece);if(count>=4)bonuses.push(set.fourPiece);if(count>=6&&set.sixPiece)bonuses.push(set.sixPiece);
+ return {count,bonuses};
+}
