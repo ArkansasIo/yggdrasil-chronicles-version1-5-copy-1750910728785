@@ -15,6 +15,7 @@ import ArmoryCodexScreen from "./screens/ArmoryCodexScreen"
 import ArmoryWorkshopScreen from "./screens/ArmoryWorkshopScreen"
 import RelicMasteryScreen from "./screens/RelicMasteryScreen"
 import EncounterRewardsScreen from "./screens/EncounterRewardsScreen"
+import DungeonExpeditionScreen from "./screens/DungeonExpeditionScreen"
 import CharacterBuildScreen from "./screens/CharacterBuildScreen"
 import EndgameSystemsScreen from "./screens/EndgameSystemsScreen"
 import CharacterStatsScreen from "./screens/CharacterStatsScreen"
@@ -171,6 +172,7 @@ export type RootStackParamList = {
   MultiplayerRankings: undefined;
   
   // Dungeon & Raid screens
+  DungeonExpedition: undefined;
   DungeonsList: undefined;
   DungeonDetail: { dungeonId: string };
   RaidsList: undefined;
@@ -275,6 +277,7 @@ function RootStack() {
       <Stack.Screen name="MultiplayerRankings" component={MultiplayerRankingsScreen} />
 
       {/* Dungeon & Raid screens */}
+      <Stack.Screen name="DungeonExpedition" component={DungeonExpeditionScreen} />
       <Stack.Screen name="DungeonsList" component={DungeonsListScreen} />
       <Stack.Screen name="DungeonDetail" component={DungeonDetailScreen} />
       <Stack.Screen name="RaidsList" component={RaidsListScreen} />
