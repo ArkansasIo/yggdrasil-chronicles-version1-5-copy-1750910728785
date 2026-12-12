@@ -4,7 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useNavigation} from '@react-navigation/native';
 import {Ionicons} from '@expo/vector-icons';
 import {ARMORY_STORAGE_KEY,createArmoryState,normalizeArmoryState} from '../systems/gameEconomy';
-import {REWARD_STORAGE_KEY,ENCOUNTER_REWARDS,GEAR_SETS,createRewardState,normalizeRewardState,claimEncounterReward,getEncounterClaimKey,hasClaimedEncounterReward,getSetBonus,type RewardState} from '../systems/encounterRewards';
+import {REWARD_STORAGE_KEY,ENCOUNTER_REWARDS,GEAR_SETS,createRewardState,normalizeRewardState,claimEncounterReward,hasClaimedEncounterReward,getSetBonus,type RewardState} from '../systems/encounterRewards';
 const GOLD='#D4AF37',MUTED='#A89968',PANEL='#20202b';
 export default function EncounterRewardsScreen(){
  const nav=useNavigation();const [state,setState]=useState<RewardState>(createRewardState);const [equipped,setEquipped]=useState<string[]>([]);const [ready,setReady]=useState(false);const [tab,setTab]=useState<'encounters'|'sets'|'loot'>('encounters');const [notice,setNotice]=useState('Choose an encounter to preview its reward cache.');
