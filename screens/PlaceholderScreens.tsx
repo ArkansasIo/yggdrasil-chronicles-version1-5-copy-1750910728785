@@ -141,7 +141,6 @@ export const QuestsContractsScreen = () => <SubmenuPage entry={ENTRIES.find(x =>
 export const QuestsAchievementsScreen = () => <SubmenuPage entry={ENTRIES.find(x => x.exportName === 'QuestsAchievementsScreen')!} />;
 export const QuestsEventsScreen = () => <SubmenuPage entry={ENTRIES.find(x => x.exportName === 'QuestsEventsScreen')!} />;
 export const QuestRewardsScreen = () => <SubmenuPage entry={ENTRIES.find(x => x.exportName === 'QuestRewardsScreen')!} />;
-export const QuestProgressScreen = () => <SubmenuPage entry={ENTRIES.find(x => x.exportName === 'QuestProgressScreen')!} />;
 export const ItemsInventoryScreen = () => <SubmenuPage entry={ENTRIES.find(x => x.exportName === 'ItemsInventoryScreen')!} />;
 export const ItemsWeaponsScreen = () => <SubmenuPage entry={ENTRIES.find(x => x.exportName === 'ItemsWeaponsScreen')!} />;
 export const ItemsArmorScreen = () => <SubmenuPage entry={ENTRIES.find(x => x.exportName === 'ItemsArmorScreen')!} />;
