@@ -132,7 +132,7 @@ const TREES: Record<string,Subpage[]> = {
   {id:'difficulty',title:'Difficulty & Rules',detail:'Challenge settings, combat rules, progression modifiers and assist options.'},
   {id:'account',title:'Account & Privacy',detail:'Profile settings, privacy controls and connected-service status.'},
   {id:'help',title:'Help & Codex',detail:'Tutorials, glossary, mechanics reference and support information.'}
- }
+ ]
 };
 
 export default function SystemPageLayout({entry, entries, children}: Props) {
