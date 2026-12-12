@@ -27,6 +27,7 @@ import DungeonsScreen from "./screens/DungeonsScreen"
 import EquipmentScreen from "./screens/EquipmentScreen"
 import PartyScreen from "./screens/PartyScreen"
 import WorldMapScreen from "./screens/WorldMapScreen"
+import WorldRegionCodexScreen from "./screens/WorldRegionCodexScreen"
 
 // Import new screens
 import CharacterEquipmentScreen from "./screens/CharacterEquipmentScreen"
@@ -47,6 +48,7 @@ import {
   CharacterLoadoutsScreen,
 
   // World Screens
+  WorldRegionCodexScreen as WorldRegionCodexMenuScreen,
   WorldLocationsScreen,
   WorldFastTravelScreen,
   WorldCovenantsScreen,
@@ -143,6 +145,7 @@ export type RootStackParamList = {
   
   // World screens
   WorldMap: undefined;
+  WorldRegionCodex: undefined;
   WorldLocations: undefined;
   WorldFastTravel: undefined;
   WorldCovenants: undefined;
@@ -249,6 +252,7 @@ function RootStack() {
 
       {/* World screens */}
       <Stack.Screen name="WorldMap" component={WorldMapScreen} />
+      <Stack.Screen name="WorldRegionCodex" component={WorldRegionCodexScreen} />
       <Stack.Screen name="WorldLocations" component={WorldLocationsScreen} />
       <Stack.Screen name="WorldFastTravel" component={WorldFastTravelScreen} />
       <Stack.Screen name="WorldCovenants" component={WorldCovenantsScreen} />
