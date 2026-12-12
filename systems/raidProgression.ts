@@ -97,7 +97,7 @@ export function resolveRaidMechanic(state:RaidState,action:RaidCounter):{state:R
  if(defeated){const lastBoss=bossIndex===raid.wings[wingIndex].bosses.length-1;if(lastBoss){wingIndex++;bossIndex=0;if(wingIndex>=raid.wings.length)completed=true;}else bossIndex++;}
  const nextRun:RaidRun={...run,wingIndex:completed?run.wingIndex:wingIndex,bossIndex:completed?run.bossIndex:bossIndex,bossProgress:{...run.bossProgress,[boss.id]:nextProgress},morale,partyHealth,tankThreat,healingDone,bossPhase,completed,lootDrops:drop?[...run.lootDrops,drop].slice(-60):run.lootDrops,log:[(success?'Mechanic answered correctly: ':'Mechanic failed: ')+mechanic.name+'. '+(defeated?'Guardian defeated.':'')+(drop?' Loot: '+getRaidLootName(drop)+'.':success?successes+'/3 successful mechanics.':'Party morale -18.'),...run.log].slice(0,40)};
  const wiped=morale<=0||partyHealth<=0;
- const nextState={...state,runs:{...state.runs,[id]:nextRun],activeRaidId:completed||wiped?null:id};
+ const nextState={...state,runs:{...state.runs,[id]:nextRun},activeRaidId:completed||wiped?null:id};
  return {state:nextState,ok:true,message:(success?'Correct response. ':'Incorrect response. ')+(defeated?'Boss defeated.':successes+'/3 successful responses required.')+(wiped?' Party morale or party health depleted; raid wiped. Resume from the current checkpoint.':''),bossDefeated:defeated,wingCleared:defeated&&bossIndex===raid.wings[run.wingIndex].bosses.length-1,raidCompleted:completed,wiped};
 }
 export function abandonRaid(state:RaidState):RaidState{
