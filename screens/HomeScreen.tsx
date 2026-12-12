@@ -84,6 +84,7 @@ const MAIN_MENUS = [
       { id: 'CombatDifficulty', title: 'Difficulty Settings', icon: 'warning', level: 1 },
       { id: 'LegacySystems', title: 'Shattered Realms RPG Systems', icon: 'sparkles', level: 1 },
       { id: 'CombatArena', title: 'Playable Boss Arena', icon: 'flame', level: 1 },
+      { id: 'GameModes', title: 'Auto Battle • Text RPG • Turn & Action Combat', icon: 'game-controller', level: 1 },
     ]
   },
   {
@@ -285,7 +286,7 @@ export default function HomeScreen() {
             'Home', 'CharacterStats', 'CharacterEquipment', 'CharacterSkills',
             'CharacterInventory', 'CharacterStatus', 'CharacterLeveling',
             'CharacterClasses', 'CharacterRaces', 'CharacterSubclasses',
-            'CharacterCustomization', 'CharacterLoadouts', 'LegacySystems', 'CombatArena'
+            'CharacterCustomization', 'CharacterLoadouts', 'LegacySystems', 'CombatArena', 'GameModes'
           ];
 
           if (availableScreens.includes(submenu.id)) {
