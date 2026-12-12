@@ -26,7 +26,7 @@ export default function DungeonExpeditionScreen(){
    <View style={s.summary}><Text style={s.summaryTitle}>ROOM-BASED EXPEDITIONS</Text><Text style={s.desc}>Explore multi-room dungeons, clear combat waves, solve mechanisms, disarm hazards and defeat the final guardian. Progress is saved locally on this device.</Text><Text style={s.notice}>{notice}</Text></View>
    {run&&room?<View style={s.card}>
     <Text style={s.kicker}>ACTIVE EXPEDITION • ROOM {run.roomIndex+1}/{dungeon.rooms.length}</Text><Text style={s.name}>{dungeon.name}</Text><Text style={s.room}>{room.name}</Text><Text style={s.desc}>{room.objective}</Text>
-    <View style={s.progressTrack}><View style={[s.progressFill,{width:(run.progress/room.target*100)+'%'}]}/></View>
+    <View style={s.progressTrack}><View style={[s.progressFill,{width:((run.progress/room.target*100)+'%') as `${number}%`}]}/></View>
     <Text style={s.meta}>{room.enemy.toUpperCase()} • {run.progress}/{room.target} OBJECTIVES</Text>
     <Text style={s.desc}>Required approach: {room.requiredAction.toUpperCase()}</Text>
     <View style={s.actions}>{(['fight','interact','disarm','defend'] as DungeonAction[]).map(action=><View key={action} style={{flex:1}}>{button(action.toUpperCase(),()=>act(action),action!==room.requiredAction)}</View>)}</View>
