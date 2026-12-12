@@ -109,6 +109,7 @@ const MAIN_MENUS = [
     icon: 'key',
     submenus: [
       { id: 'DungeonExpedition', title: 'Playable Dungeon Expeditions', icon: 'map', level: 1 },
+      { id: 'RaidProgression', title: 'Multi-Wing Raid Progression', icon: 'people', level: 30 },
       { id: 'DungeonsList', title: 'Dungeons (2-4 Players)', icon: 'lock-closed', level: 10 },
       { id: 'RaidsList', title: 'Raids (12 Players)', icon: 'people', level: 30 },
       { id: 'TrialsList', title: 'Trials (6-8 Players)', icon: 'flame', level: 20 },
@@ -293,7 +294,7 @@ export default function HomeScreen() {
             'Home', 'CharacterStats', 'CharacterBuild', 'CharacterEquipment', 'CharacterSkills',
             'CharacterInventory', 'ArmoryCodex', 'ArmoryWorkshop', 'RelicMastery', 'EncounterRewards', 'EndgameSystems', 'CharacterStatus', 'CharacterLeveling',
             'CharacterClasses', 'CharacterRaces', 'CharacterSubclasses',
-            'CharacterCustomization', 'CharacterLoadouts', 'LegacySystems', 'CombatArena', 'GameModes', 'DungeonExpedition'
+            'CharacterCustomization', 'CharacterLoadouts', 'LegacySystems', 'CombatArena', 'GameModes', 'DungeonExpedition', 'RaidProgression'
           ];
 
           if (availableScreens.includes(submenu.id)) {
