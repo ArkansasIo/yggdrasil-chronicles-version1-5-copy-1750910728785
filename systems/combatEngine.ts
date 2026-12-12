@@ -32,18 +32,18 @@ function bossTurn(state:CombatState):CombatState {
  if(state.victory||state.defeated)return state;
  const phase=state.boss.phases[state.phaseIndex];
  const raw=Math.round((state.boss.level*13+95)*(state.phaseIndex?1.22:1));
- if(state.dodged)return append({...state,dodged:false,guarded:false,turn:state.turn+1,player:{...state.player,stamina:clamp(state.player.stamina+14,0,100)}},'Perfect dodge! The boss attack misses. +14 stamina.');
+ if(state.dodged)return append({...state,dodged:false,guarded:false,turn:state.turn+1,player:{...state.player,stamina:clamp(state.player.stamina+14,0,state.player.maxStamina)}},'Perfect dodge! The boss attack misses. +14 stamina.');
  const defense=state.combatStats.guard+state.combatStats.resistance;
  const mitigation=Math.min(0.75,Math.max(0,defense/(defense+180)));
  const damage=state.guarded?Math.max(1,Math.round(raw*0.28*(1-mitigation))):Math.max(1,Math.round(raw*(1-mitigation)));
  const health=clamp(state.player.health-damage,0,state.player.maxHealth);
- return append({...state,guarded:false,turn:state.turn+1,player:{...state.player,health,stamina:clamp(state.player.stamina+18,0,100)},defeated:health<=0},phase.name+' hits for '+damage+' damage. '+(health<=0?'You have fallen. Return to a Resting Beacon.':'You recover 18 stamina.'));
+ return append({...state,guarded:false,turn:state.turn+1,player:{...state.player,health,stamina:clamp(state.player.stamina+18,0,state.player.maxStamina)},defeated:health<=0},phase.name+' hits for '+damage+' damage. '+(health<=0?'You have fallen. Return to a Resting Beacon.':'You recover 18 stamina.'));
 }
 export function performCombatAction(state:CombatState,action:CombatAction):CombatState {
  if(state.victory||state.defeated)return state;
  if(action==='dodge'){if(state.player.stamina<22)return append(state,'Not enough stamina to dodge.');return bossTurn(append({...state,player:{...state.player,stamina:state.player.stamina-22},dodged:true},'You prepare a dodge roll.'));}
  if(action==='guard'){if(state.player.stamina<12)return append(state,'Not enough stamina to guard.');return bossTurn(append({...state,player:{...state.player,stamina:state.player.stamina-12},guarded:true},'You raise your guard.'));}
- if(action==='heal'){const health=clamp(state.player.health+650,0,state.player.maxHealth);if(health===state.player.health)return append(state,'Health is already full.');return bossTurn(append({...state,player:{...state.player,health}},'Crimson Flask restores '+(health-state.player.health)+' health.'));}
+ if(action==='heal'){const health=clamp(state.player.health+650+Math.max(0,state.combatStats.healing)*8,0,state.player.maxHealth);if(health===state.player.health)return append(state,'Health is already full.');return bossTurn(append({...state,player:{...state.player,health}},'Crimson Flask restores '+(health-state.player.health)+' health.'));}
  const staminaCost=action==='light'?18:action==='heavy'?32:14;
  if(state.player.stamina<staminaCost)return append(state,'Not enough stamina. Wait for recovery or use a lower-cost action.');
  if(action==='skill'&&state.player.focus<18)return append(state,'Not enough focus points for the weapon art.');
