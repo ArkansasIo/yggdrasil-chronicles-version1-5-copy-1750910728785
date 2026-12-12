@@ -119,7 +119,7 @@ export default function SystemPageLayout({entry, entries, children}: Props) {
  const [selectedGroup,setSelectedGroup] = useState(currentGroup);
  const [selectedSubpage,setSelectedSubpage] = useState('');
  const group = groups.find(item=>item.id===selectedGroup) || groups.find(item=>item.id===currentGroup) || groups[0];
- const tree = TREES[currentGroup] || TREES.GAME;
+ const tree = TREES[selectedGroup] || TREES.GAME;
  const activeSubpage = tree.find(item=>item.id===selectedSubpage);
  const navigate = (item: Entry) => navigation.navigate(routeFor(item));
  return <View style={styles.shell}>
