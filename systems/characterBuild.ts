@@ -46,7 +46,7 @@ export function calculateCharacterBuild(armory:ArmoryState,advancement:Advanceme
  const activeSets=GEAR_SETS.map(set=>{const result=getSetBonus(set,equippedIds);return {setId:set.id,name:set.name,pieces:result.count,bonuses:result.bonuses};}).filter(set=>set.pieces>0);
  activeSets.forEach(set=>{
   if(set.setId==='first-oath'){if(set.pieces>=2)stats.guard+=5;if(set.pieces>=4)stats.blockStaminaRestore+=2;if(set.pieces>=6)stats.guard+=8;}
-  if(set.setId==='moonwell'){if(set.pieces>=2)stats.critical+=3;if(set.pieces>=4)stats.cooldownReduction+=10;if(set.pieces>=6)stats.skillDamage+=8;}
+  if(set.setId==='moonwell'){if(set.pieces>=2)stats.critical+=3;if(set.pieces>=4)stats.cooldownReduction+=20;if(set.pieces>=6)stats.skillDamage+=8;}
   if(set.setId==='rootheart'){if(set.pieces>=2)stats.healing+=4;if(set.pieces>=4)stats.overhealShield+=5;if(set.pieces>=6)stats.healing+=8;}
  });
  stats.power=gearPower+talismanPower;
