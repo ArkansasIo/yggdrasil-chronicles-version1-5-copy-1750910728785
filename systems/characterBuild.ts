@@ -9,12 +9,12 @@ const ATTRIBUTES=['strength','dexterity','vigor','endurance','intelligence','min
 const emptyStats=():BuildStats=>({strength:10,dexterity:10,vigor:10,endurance:10,intelligence:10,mind:10,faith:10,arcane:10,critical:0,guard:0,healing:0,fire:0,resistance:0,accuracy:0,health:0,focus:0,stamina:0,damage:0,power:0,blockStaminaRestore:0,cooldownReduction:0,skillDamage:0,overhealShield:0});
 function addStat(stats:BuildStats,key:string,value:number){const normalized=key.toLowerCase();if(normalized in stats)(stats as any)[normalized]+=(Number.isFinite(value)?value:0);}
 export function applyGearAffix(stats:BuildStats,affix:string){
- const match=affix.match(/^\\s*\\+\\s*(\\d+(?:\\.\\d+)?)\\s*([a-z ]+)\\s*$/i);
+ const match=affix.match(/^\s*\+\s*(\d+(?:\.\d+)?)\s*([a-z ]+)\s*$/i);
  if(match){addStat(stats,match[2].trim(),Number(match[1]));return;}
- const named=affix.match(/^\\s*\\+?\\s*([a-z ]+)\\s*:\\s*(\\d+(?:\\.\\d+)?)\\s*$/i);
+ const named=affix.match(/^\s*\+?\s*([a-z ]+)\s*:\s*(\d+(?:\.\d+)?)\s*$/i);
  if(named){addStat(stats,named[1].trim(),Number(named[2]));return;}
  const key=affix.toLowerCase();
- const attribute=key.match(/^\\+(strength|dexterity|vigor|endurance|intelligence|mind|faith|arcane)$/);
+ const attribute=key.match(/^\+(strength|dexterity|vigor|endurance|intelligence|mind|faith|arcane)$/);
  if(attribute){addStat(stats,attribute[1],2);return;}
  if(key.includes('all attributes')){ATTRIBUTES.forEach(attribute=>addStat(stats,attribute,1));return;}
  if(key.includes('critical')){stats.critical+=3;return;}
