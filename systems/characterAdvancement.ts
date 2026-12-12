@@ -1,6 +1,7 @@
 /** Character progression extensions: talismans, gear advancement, gathering and loot.
  * Pure local rules. A production MMO must validate rolls and inventory mutations server-side.
  */
+export const ADVANCEMENT_STORAGE_KEY='yggdrasil.character-advancement.v1';
 export const TALISMAN_SLOTS = ['Crown','Heart','Memory','Oath','Hunt','Flame','Tide','Root','Eclipse'] as const;
 export type TalismanSlot = typeof TALISMAN_SLOTS[number];
 export type TalismanRarity = 'Uncommon'|'Rare'|'Epic'|'Legendary'|'Mythic';
