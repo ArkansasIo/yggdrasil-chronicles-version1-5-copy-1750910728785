@@ -5,6 +5,15 @@ export type RaidBoss={id:string;name:string;title:string;description:string;leve
 export type RaidWing={id:string;name:string;objective:string;bosses:RaidBoss[];};
 export type RaidDefinition={id:string;name:string;recommendedLevel:number;partySize:string;description:string;wings:RaidWing[];};
 const boss=(id:string,name:string,title:string,description:string,level:number,mechanics:RaidBoss['mechanics']):RaidBoss=>({id,name,title,description,level,mechanics});
+export const RAID_BOSS_LOOT:Record<string,string[]>={
+ 'court-warden':['bastion-plate','oath-helm'], 'bell-of-depths':['moonwell-band','tide-pearl'],
+ 'court-magister':['moonwell-katana','moonwell-hood'], 'drowned-champion':['oath-gauntlets','oath-greaves'],
+ 'abyss-herald':['charm-of-the-deep-root','moonwell-charm'], 'drowned-sovereign':['oath-signet','rootheart-loop'],
+ 'ash-sentinel':['ashen-greatblade','oath-mantle'], 'choir-keeper':['moonwell-wraps','moonwell-boots'],
+ 'sun-custodian':['emberstep-greaves','bastion-plate'], 'moon-custodian':['moonwell-katana','moonwell-charm'],
+ 'eclipse-avatar':['rootheart-focus','rootheart-robe'], 'starless-regent-boss':['oath-signet','rootheart-loop']
+};
+export function getRaidLootName(itemId:string):string{return GEAR_CATALOG.find(item=>item.id===itemId)?.name||itemId;}
 export const RAIDS:RaidDefinition[]=[
  {id:'drowned-court',name:'Court of the Drowned Crown',recommendedLevel:90,partySize:'8–12',description:'Descend beneath the black tide and break the drowned monarch’s pact.',wings:[
   {id:'tidebound-galleries',name:'I • Tidebound Galleries',objective:'Break the tide seals and clear the royal guard.',bosses:[
@@ -36,7 +45,7 @@ export const RAIDS:RaidDefinition[]=[
  ]}
 ];
 export type RaidBossProgress={attempts:number;successes:number;defeated:boolean;};
-export type RaidRun={raidId:string;role:RaidRole;wingIndex:number;bossIndex:number;bossProgress:Record<string,RaidBossProgress>;partySize:number;morale:number;startedAt:number;completed:boolean;log:string[];};
+export type RaidRun={raidId:string;role:RaidRole;wingIndex:number;bossIndex:number;bossProgress:Record<string,RaidBossProgress>;partySize:number;morale:number;startedAt:number;completed:boolean;log:string[];lootDrops:string[];};
 export type RaidState={schemaVersion:1;runs:Record<string,RaidRun>;activeRaidId:string|null};
 export const createRaidState=():RaidState=>({schemaVersion:1,runs:{},activeRaidId:null});
 export function normalizeRaidState(raw:any):RaidState{
@@ -49,7 +58,7 @@ export function normalizeRaidState(raw:any):RaidState{
   bossIds.forEach(bid=>{const p=value.bossProgress?.[bid];progress[bid]={attempts:Math.max(0,Math.floor(Number(p?.attempts)||0)),successes:Math.max(0,Math.floor(Number(p?.successes)||0)),defeated:!!p?.defeated};});
   const wi=Math.max(0,Math.min(raid.wings.length-1,Math.floor(Number(value.wingIndex)||0)));
   const bi=Math.max(0,Math.min(raid.wings[wi].bosses.length-1,Math.floor(Number(value.bossIndex)||0)));
-  runs[id]={raidId:id,role:['tank','healer','damage','support'].includes(value.role)?value.role:'damage',wingIndex:wi,bossIndex:bi,bossProgress:progress,partySize:Math.max(8,Math.min(12,Math.floor(Number(value.partySize)||8))),morale:Math.max(0,Math.min(100,Number.isFinite(Number(value.morale))?Number(value.morale):100)),startedAt:Number(value.startedAt)||Date.now(),completed:!!value.completed,log:Array.isArray(value.log)?value.log.slice(0,40):[]};
+  runs[id]={raidId:id,role:['tank','healer','damage','support'].includes(value.role)?value.role:'damage',wingIndex:wi,bossIndex:bi,bossProgress:progress,partySize:Math.max(8,Math.min(12,Math.floor(Number(value.partySize)||8))),morale:Math.max(0,Math.min(100,Number.isFinite(Number(value.morale))?Number(value.morale):100)),startedAt:Number(value.startedAt)||Date.now(),completed:!!value.completed,log:Array.isArray(value.log)?value.log.slice(0,40):[],lootDrops:Array.isArray(value.lootDrops)?value.lootDrops.filter((itemId:string)=>GEAR_CATALOG.some(item=>item.id===itemId)).slice(-60):[]};
  });
  const active=typeof raw.activeRaidId==='string'&&runs[raw.activeRaidId]&&!runs[raw.activeRaidId].completed?raw.activeRaidId:null;
  return {schemaVersion:1,runs,activeRaidId:active};
@@ -64,7 +73,7 @@ export function startRaid(state:RaidState,raidId:string,role:RaidRole,partySize=
   return {state:{...state,runs:{...state.runs,[raidId]:resumed},activeRaidId:raidId},ok:true,message:'Raid checkpoint resumed.'};
  }
  const progress:Record<string,RaidBossProgress>={};raid.wings.forEach(w=>w.bosses.forEach(b=>progress[b.id]={attempts:0,successes:0,defeated:false}));
- const run:RaidRun={raidId,role,wingIndex:0,bossIndex:0,bossProgress:progress,partySize:size,morale:100,startedAt:now,completed:false,log:['Raid formed: '+raid.name+'. Role: '+role+'. Party size: '+size+'.']};
+ const run:RaidRun={raidId,role,wingIndex:0,bossIndex:0,bossProgress:progress,partySize:size,morale:100,startedAt:now,completed:false,log:['Raid formed: '+raid.name+'. Role: '+role+'. Party size: '+size+'.'],lootDrops:[]};
  return {state:{...state,runs:{...state.runs,[raidId]:run},activeRaidId:raidId},ok:true,message:'Raid expedition formed.'};
 }
 export function getActiveRaidBoss(run:RaidRun):RaidBoss|undefined{const raid=RAIDS.find(r=>r.id===run.raidId);return raid?.wings[run.wingIndex]?.bosses[run.bossIndex];}
@@ -78,9 +87,11 @@ export function resolveRaidMechanic(state:RaidState,action:RaidCounter):{state:R
  const defeated=successes>=3;
  const morale=Math.max(0,Math.min(100,run.morale+(success?roleBonus+6:-18)));
  const nextProgress={attempts,successes,defeated};
+ const dropPool=defeated?(RAID_BOSS_LOOT[boss.id]||[]):[];
+ const drop=dropPool.length?dropPool[Math.floor(Math.random()*dropPool.length)]:undefined;
  let wingIndex=run.wingIndex,bossIndex=run.bossIndex,completed=false;
  if(defeated){const lastBoss=bossIndex===raid.wings[wingIndex].bosses.length-1;if(lastBoss){wingIndex++;bossIndex=0;if(wingIndex>=raid.wings.length)completed=true;}else bossIndex++;}
- const nextRun:RaidRun={...run,wingIndex:completed?run.wingIndex:wingIndex,bossIndex:completed?run.bossIndex:bossIndex,bossProgress:{...run.bossProgress,[boss.id]:nextProgress},morale,completed,log:[(success?'Mechanic answered correctly: ':'Mechanic failed: ')+mechanic.name+'. '+(defeated?'Guardian defeated.':success?successes+'/3 successful mechanics.':'Party morale -18.'),...run.log].slice(0,40)};
+ const nextRun:RaidRun={...run,wingIndex:completed?run.wingIndex:wingIndex,bossIndex:completed?run.bossIndex:bossIndex,bossProgress:{...run.bossProgress,[boss.id]:nextProgress},morale,completed,lootDrops:drop?[...run.lootDrops,drop].slice(-60):run.lootDrops,log:[(success?'Mechanic answered correctly: ':'Mechanic failed: ')+mechanic.name+'. '+(defeated?'Guardian defeated.':'')+(drop?' Loot: '+getRaidLootName(drop)+'.':success?successes+'/3 successful mechanics.':'Party morale -18.'),...run.log].slice(0,40)};
  const wiped=morale<=0;
  const nextState={...state,runs:{...state.runs,[id]:nextRun],activeRaidId:completed||wiped?null:id};
  return {state:nextState,ok:true,message:(success?'Correct response. ':'Incorrect response. ')+(defeated?'Boss defeated.':successes+'/3 successful responses required.')+(wiped?' Party morale depleted; raid wiped. Resume from the current checkpoint.':''),bossDefeated:defeated,wingCleared:defeated&&bossIndex===raid.wings[run.wingIndex].bosses.length-1,raidCompleted:completed,wiped};
