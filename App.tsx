@@ -12,6 +12,7 @@ import LegacySystemsScreen from "./screens/LegacySystemsScreen"
 import CombatArenaScreen from "./screens/CombatArenaScreen"
 import GameModesScreen from "./screens/GameModesScreen"
 import ArmoryCodexScreen from "./screens/ArmoryCodexScreen"
+import ArmoryWorkshopScreen from "./screens/ArmoryWorkshopScreen"
 import CharacterStatsScreen from "./screens/CharacterStatsScreen"
 import CharacterScreen from "./screens/CharacterScreen"
 import CombatScreen from "./screens/CombatScreen"
@@ -115,6 +116,7 @@ export type RootStackParamList = {
   CombatArena: undefined;
   GameModes: undefined;
   ArmoryCodex: undefined;
+  ArmoryWorkshop: undefined;
   
   // Character screens
   CharacterStats: undefined;
@@ -214,6 +216,7 @@ function RootStack() {
       <Stack.Screen name="CombatArena" component={CombatArenaScreen} />
       <Stack.Screen name="GameModes" component={GameModesScreen} />
       <Stack.Screen name="ArmoryCodex" component={ArmoryCodexScreen} />
+      <Stack.Screen name="ArmoryWorkshop" component={ArmoryWorkshopScreen} />
 
       {/* Character screens */}
       <Stack.Screen name="CharacterStats" component={CharacterStatsScreen} />
