@@ -1,5 +1,5 @@
 import React, { ReactNode, useMemo, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, useWindowDimensions } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 
 type Entry = { exportName: string; screenName: string; title: string; description?: string };
@@ -20,7 +20,6 @@ const routeFor = (entry: Entry) => entry.screenName.replace(/Screen$/, '');
 
 export default function SystemPageLayout({entry, entries, children}: Props) {
  const navigation = useNavigation<any>();
- const { width } = useWindowDimensions();
  const groups = useMemo(() => {
   const map = new Map<string,Entry[]>();
   entries.forEach(item => { const key=getGroup(item.screenName); if(!map.has(key)) map.set(key,[]); map.get(key)!.push(item); });
