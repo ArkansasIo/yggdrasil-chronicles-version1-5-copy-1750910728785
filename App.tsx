@@ -10,6 +10,7 @@ import ErrorBoundary from './components/ErrorBoundary';
 import HomeScreen from "./screens/HomeScreen"
 import LegacySystemsScreen from "./screens/LegacySystemsScreen"
 import CombatArenaScreen from "./screens/CombatArenaScreen"
+import GameModesScreen from "./screens/GameModesScreen"
 import CharacterStatsScreen from "./screens/CharacterStatsScreen"
 import CharacterScreen from "./screens/CharacterScreen"
 import CombatScreen from "./screens/CombatScreen"
@@ -111,6 +112,7 @@ export type RootStackParamList = {
   Home: undefined;
   LegacySystems: undefined;
   CombatArena: undefined;
+  GameModes: undefined;
   
   // Character screens
   CharacterStats: undefined;
@@ -208,6 +210,7 @@ function RootStack() {
       <Stack.Screen name="Home" component={HomeScreen} />
       <Stack.Screen name="LegacySystems" component={LegacySystemsScreen} />
       <Stack.Screen name="CombatArena" component={CombatArenaScreen} />
+      <Stack.Screen name="GameModes" component={GameModesScreen} />
 
       {/* Character screens */}
       <Stack.Screen name="CharacterStats" component={CharacterStatsScreen} />
