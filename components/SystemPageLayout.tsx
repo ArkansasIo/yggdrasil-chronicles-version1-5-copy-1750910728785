@@ -8,7 +8,7 @@ type Props = { entry: Entry; entries: Entry[]; children: ReactNode };
 
 const GROUP_LABELS: Record<string,string> = {
  Character:'CHARACTER', World:'WORLD', Combat:'COMBAT', Multiplayer:'MULTIPLAYER',
- Raids:'DUNGEONS & RAIDS', Trials:'DUNGEONS & RAIDS', Tower:'DUNGEONS & RAIDS',
+ Dungeon:'DUNGEONS & RAIDS', Dungeons:'DUNGEONS & RAIDS', Raid:'DUNGEONS & RAIDS', Raids:'DUNGEONS & RAIDS', Trials:'DUNGEONS & RAIDS', Tower:'DUNGEONS & RAIDS',
  Quests:'QUESTS', Quest:'QUESTS', Items:'ITEMS & EQUIPMENT', Crafting:'CRAFTING',
  Save:'GAME', Settings:'GAME', Difficulty:'GAME'
 };
@@ -21,7 +21,6 @@ const routeFor = (entry: Entry) => entry.screenName.replace(/Screen$/, '');
 export default function SystemPageLayout({entry, entries, children}: Props) {
  const navigation = useNavigation<any>();
  const { width } = useWindowDimensions();
- const compact = width < 720;
  const groups = useMemo(() => {
   const map = new Map<string,Entry[]>();
   entries.forEach(item => { const key=getGroup(item.screenName); if(!map.has(key)) map.set(key,[]); map.get(key)!.push(item); });
