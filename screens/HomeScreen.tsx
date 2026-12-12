@@ -81,7 +81,8 @@ const MAIN_MENUS = [
       { id: 'CombatBosses', title: 'Boss Strategies', icon: 'trophy', level: 20 },
       { id: 'CombatEncounters', title: 'Recent Encounters', icon: 'time', level: 1 },
       { id: 'CombatRewards', title: 'Battle Rewards', icon: 'gift', level: 1 },
-      { id: 'CombatDifficulty', title: 'Difficulty Settings', icon: 'warning', level: 1 },\n      { id: 'LegacySystems', title: 'Shattered Realms RPG Systems', icon: 'sparkles', level: 1 },
+      { id: 'CombatDifficulty', title: 'Difficulty Settings', icon: 'warning', level: 1 },
+      { id: 'LegacySystems', title: 'Shattered Realms RPG Systems', icon: 'sparkles', level: 1 },
     ]
   },
   {
