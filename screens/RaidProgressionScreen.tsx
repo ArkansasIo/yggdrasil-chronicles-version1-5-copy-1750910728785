@@ -37,7 +37,7 @@ export default function RaidProgressionScreen(){
    {run&&boss&&wing&&progress&&mechanic?<View style={s.card}>
     <Text style={s.kicker}>ACTIVE RAID • {run.partySize}-PLAYER PARTY • {run.role.toUpperCase()}</Text><Text style={s.name}>{raid.name}</Text><Text style={s.wing}>{wing.name}</Text><Text style={s.desc}>{wing.objective}</Text>
     <View style={s.line}><Text style={s.meta}>WING {run.wingIndex+1}/{raid.wings.length}</Text><Text style={s.meta}>PARTY MORALE {run.morale}%</Text></View>
-    <Text style={s.meta}>PARTY HEALTH {run.partyHealth}% • TANK THREAT {run.tankThreat} • HEALING DONE {run.healingDone}</Text><View style={s.track}><View style={[s.fill,{width:run.morale+'%'}]}/></View>
+    <Text style={s.meta}>PARTY HEALTH {run.partyHealth}% • TANK THREAT {run.tankThreat} • HEALING DONE {run.healingDone}</Text><View style={s.track}><View style={[s.fill,{width:(run.morale+'%') as `${number}%`}]}/></View>
     <View style={s.boss}><Text style={s.kicker}>CURRENT GUARDIAN • LEVEL {boss.level}</Text><Text style={s.bossName}>{boss.name}</Text><Text style={s.meta}>{boss.title.toUpperCase()} • PHASE: {boss.phases[run.bossPhase]||boss.phases[0]}</Text><Text style={s.desc}>{boss.description}</Text>
      <Text style={s.warning}>TELEGRAPH: {mechanic.name.toUpperCase()}</Text><Text style={s.desc}>{mechanic.warning}</Text><Text style={s.meta}>SUCCESSFUL RESPONSES {progress.successes}/3 • ATTEMPTS {progress.attempts}</Text>
      <View style={s.actions}>{ACTIONS.map(action=><View key={action.id} style={{flex:1,minWidth:'44%'}}>{button(action.label+' · '+action.detail,()=>act(action.id))}</View>)}</View>
