@@ -28,6 +28,7 @@ import EquipmentScreen from "./screens/EquipmentScreen"
 import PartyScreen from "./screens/PartyScreen"
 import WorldMapScreen from "./screens/WorldMapScreen"
 import WorldRegionCodexScreen from "./screens/WorldRegionCodexScreen"
+import QuestProgressScreen from "./screens/QuestProgressScreen"
 
 // Import new screens
 import CharacterEquipmentScreen from "./screens/CharacterEquipmentScreen"
@@ -90,7 +91,6 @@ import {
   QuestsAchievementsScreen,
   QuestsEventsScreen,
   QuestRewardsScreen,
-  QuestProgressScreen,
 
   // Items & Equipment Screens
   ItemsInventoryScreen,
