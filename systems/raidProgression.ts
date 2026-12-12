@@ -57,8 +57,14 @@ export function normalizeRaidState(raw:any):RaidState{
 export function startRaid(state:RaidState,raidId:string,role:RaidRole,partySize=8,now=Date.now()):{state:RaidState;ok:boolean;message:string}{
  const raid=RAIDS.find(r=>r.id===raidId);if(!raid)return {state,ok:false,message:'Raid not found.'};
  if(state.activeRaidId&&state.runs[state.activeRaidId]&&!state.runs[state.activeRaidId].completed)return {state,ok:false,message:'Complete or abandon the active raid first.'};
+ const size=Math.max(8,Math.min(12,Math.floor(partySize)));
+ const prior=state.runs[raidId];
+ if(prior&&!prior.completed){
+  const resumed:RaidRun={...prior,role,partySize:size,morale:Math.max(35,prior.morale),log:['Raid checkpoint resumed: '+raid.name+'. Current wing '+(prior.wingIndex+1)+'.',...prior.log].slice(0,40)};
+  return {state:{...state,runs:{...state.runs,[raidId]:resumed},activeRaidId:raidId},ok:true,message:'Raid checkpoint resumed.'};
+ }
  const progress:Record<string,RaidBossProgress>={};raid.wings.forEach(w=>w.bosses.forEach(b=>progress[b.id]={attempts:0,successes:0,defeated:false}));
- const run:RaidRun={raidId,role,wingIndex:0,bossIndex:0,bossProgress:progress,partySize:Math.max(8,Math.min(12,Math.floor(partySize))),morale:100,startedAt:now,completed:false,log:['Raid formed: '+raid.name+'. Role: '+role+'. Party size: '+Math.max(8,Math.min(12,Math.floor(partySize)))+'.']};
+ const run:RaidRun={raidId,role,wingIndex:0,bossIndex:0,bossProgress:progress,partySize:size,morale:100,startedAt:now,completed:false,log:['Raid formed: '+raid.name+'. Role: '+role+'. Party size: '+size+'.']};
  return {state:{...state,runs:{...state.runs,[raidId]:run},activeRaidId:raidId},ok:true,message:'Raid expedition formed.'};
 }
 export function getActiveRaidBoss(run:RaidRun):RaidBoss|undefined{const raid=RAIDS.find(r=>r.id===run.raidId);return raid?.wings[run.wingIndex]?.bosses[run.bossIndex];}
