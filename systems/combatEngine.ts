@@ -1,4 +1,5 @@
 import { BOSSES, WEAPONS, type BossEncounter, type WeaponMastery } from './eldenSystems';
+import type {BuildStats} from './characterBuild';
 
 export type CombatAction = 'light' | 'heavy' | 'skill' | 'dodge' | 'guard' | 'heal';
 export type Affliction = 'Hemorrhage' | 'Frostbite' | 'Poison';
@@ -7,7 +8,7 @@ export interface CombatState {
   boss:BossEncounter; bossHealth:number; player:CombatantState; weapon:WeaponMastery;
   bossPoise:number; phaseIndex:number; turn:number; guarded:boolean; dodged:boolean;
   buildup:Record<Affliction,number>; defeated:boolean; victory:boolean; runes:number;
-  log:string[];
+  log:string[]; combatStats:BuildStats;
 }
 const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n));
 export const COMBAT_ACTIONS:{id:CombatAction;label:string;cost:number;description:string}[]=[
@@ -18,9 +19,13 @@ export const COMBAT_ACTIONS:{id:CombatAction;label:string;cost:number;descriptio
  {id:'guard',label:'Guard',cost:12,description:'Reduce the next incoming hit.'},
  {id:'heal',label:'Crimson Flask',cost:0,description:'Restore health; three charges per encounter.'},
 ];
-export function createCombat(bossId=BOSSES[0].id,weaponId=WEAPONS[0].id):CombatState {
+export function createCombat(bossId=BOSSES[0].id,weaponId=WEAPONS[0].id,buildStats?:BuildStats):CombatState {
  const boss=BOSSES.find(x=>x.id===bossId)||BOSSES[0], weapon=WEAPONS.find(x=>x.id===weaponId)||WEAPONS[0];
- return {boss,bossHealth:boss.health,player:{health:1800,maxHealth:1800,stamina:100,maxStamina:100,focus:100,maxFocus:100},weapon,bossPoise:boss.poise,phaseIndex:0,turn:1,guarded:false,dodged:false,buildup:{Hemorrhage:0,Frostbite:0,Poison:0},defeated:false,victory:false,runes:0,log:[boss.name+' enters the arena. Read its tells and manage your stamina.']};
+ const combatStats=buildStats||{strength:10,dexterity:10,vigor:10,endurance:10,intelligence:10,mind:10,faith:10,arcane:10,critical:0,guard:0,healing:0,fire:0,resistance:0,accuracy:0,health:0,focus:0,stamina:0,damage:0,power:0};
+ const maxHealth=1800+Math.max(0,combatStats.health)+Math.max(0,combatStats.vigor-10)*15;
+ const maxStamina=100+Math.max(0,combatStats.stamina)+Math.max(0,combatStats.endurance-10)*2;
+ const maxFocus=100+Math.max(0,combatStats.focus)+Math.max(0,combatStats.mind-10)*2;
+ return {boss,bossHealth:boss.health,player:{health:maxHealth,maxHealth,stamina:maxStamina,maxStamina,focus:maxFocus,maxFocus},weapon,bossPoise:boss.poise,phaseIndex:0,turn:1,guarded:false,dodged:false,buildup:{Hemorrhage:0,Frostbite:0,Poison:0},defeated:false,victory:false,runes:0,log:[boss.name+' enters the arena. Read its tells and manage your stamina.'],combatStats};
 }
 function append(state:CombatState,message:string):CombatState{return {...state,log:[message,...state.log].slice(0,8)};}
 function bossTurn(state:CombatState):CombatState {
@@ -28,7 +33,9 @@ function bossTurn(state:CombatState):CombatState {
  const phase=state.boss.phases[state.phaseIndex];
  const raw=Math.round((state.boss.level*13+95)*(state.phaseIndex?1.22:1));
  if(state.dodged)return append({...state,dodged:false,guarded:false,turn:state.turn+1,player:{...state.player,stamina:clamp(state.player.stamina+14,0,100)}},'Perfect dodge! The boss attack misses. +14 stamina.');
- const damage=state.guarded?Math.max(1,Math.round(raw*0.28)):raw;
+ const defense=state.combatStats.guard+state.combatStats.resistance;
+ const mitigation=Math.min(0.75,Math.max(0,defense/(defense+180)));
+ const damage=state.guarded?Math.max(1,Math.round(raw*0.28*(1-mitigation))):Math.max(1,Math.round(raw*(1-mitigation)));
  const health=clamp(state.player.health-damage,0,state.player.maxHealth);
  return append({...state,guarded:false,turn:state.turn+1,player:{...state.player,health,stamina:clamp(state.player.stamina+18,0,100)},defeated:health<=0},phase.name+' hits for '+damage+' damage. '+(health<=0?'You have fallen. Return to a Resting Beacon.':'You recover 18 stamina.'));
 }
@@ -40,9 +47,11 @@ export function performCombatAction(state:CombatState,action:CombatAction):Comba
  const staminaCost=action==='light'?18:action==='heavy'?32:14;
  if(state.player.stamina<staminaCost)return append(state,'Not enough stamina. Wait for recovery or use a lower-cost action.');
  if(action==='skill'&&state.player.focus<18)return append(state,'Not enough focus points for the weapon art.');
+ const attributeScale=(state.weapon.scaling.strength||0)*Math.max(0,state.combatStats.strength-10)+(state.weapon.scaling.dexterity||0)*Math.max(0,state.combatStats.dexterity-10)+(state.weapon.scaling.intelligence||0)*Math.max(0,state.combatStats.intelligence-10)+(state.weapon.scaling.faith||0)*Math.max(0,state.combatStats.faith-10);
  const attackBase=state.weapon.baseDamage*(action==='light'?1:action==='heavy'?1.85:2.15);
- const upgradeBonus=1;
- const damage=Math.max(1,Math.round(attackBase*upgradeBonus));
+ const buildMultiplier=1+Math.max(0,state.combatStats.damage+attributeScale*0.35)/100;
+ const criticalBonus=state.combatStats.critical>0&&Math.random()<Math.min(0.5,state.combatStats.critical/100)?1.5:1;
+ const damage=Math.max(1,Math.round(attackBase*buildMultiplier*criticalBonus));
  const bossHealth=clamp(state.bossHealth-damage,0,state.boss.health);
  const buildup={...state.buildup};
  if(state.weapon.damageType==='bleed')buildup.Hemorrhage+=action==='heavy'?35:20;
