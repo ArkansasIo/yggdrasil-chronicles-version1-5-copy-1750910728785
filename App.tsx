@@ -30,6 +30,7 @@ import PartyScreen from "./screens/PartyScreen"
 import WorldMapScreen from "./screens/WorldMapScreen"
 import WorldRegionCodexScreen from "./screens/WorldRegionCodexScreen"
 import QuestProgressScreen from "./screens/QuestProgressScreen"
+import TitanSystemsScreen from "./screens/TitanSystemsScreen"
 
 // Import new screens
 import CharacterEquipmentScreen from "./screens/CharacterEquipmentScreen"
@@ -120,6 +121,7 @@ import {
 // Define the navigation types
 export type RootStackParamList = {
   Home: undefined;
+  TitanSystems: undefined;
   AutoBattle: undefined;
   LegacySystems: undefined;
   CombatArena: undefined;
@@ -228,6 +230,7 @@ function RootStack() {
       headerShown: false
     }}>
       <Stack.Screen name="Home" component={HomeScreen} />
+      <Stack.Screen name="TitanSystems" component={TitanSystemsScreen} />
       <Stack.Screen name="AutoBattle" component={AutoBattleScreen} />
       <Stack.Screen name="LegacySystems" component={LegacySystemsScreen} />
       <Stack.Screen name="CombatArena" component={CombatArenaScreen} />
