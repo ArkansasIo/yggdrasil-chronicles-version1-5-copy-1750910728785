@@ -1,33 +1,44 @@
 # Yggdrasil Chronicles v1.5
 
-Expo / React Native RPG project with a static web export for GitHub Pages.
+Yggdrasil Chronicles is an Expo / React Native RPG application with a static web build for GitHub Pages.
 
-## Run locally
+## GitHub Pages
+
+**Live site:** https://arkansasio.github.io/yggdrasil-chronicles-version1-5-copy-1750910728785/
+
+The site is built from the `main` branch by `.github/workflows/deploy-pages.yml`.
+
+1. Open the repository's **Settings → Pages**.
+2. Set **Build and deployment → Source** to **GitHub Actions**.
+3. Push changes to `main`, or run **Deploy Expo web app to GitHub Pages** from the Actions tab using **Run workflow**.
+
+The Expo configuration uses the repository base path:
+
+`/yggdrasil-chronicles-version1-5-copy-1750910728785`
+
+The workflow exports the web app into `dist/`, creates a `404.html` fallback for client-side navigation, adds `.nojekyll`, and deploys the static output. Do not publish the repository root or the `screens/` source directory directly.
+
+## Local development
+
+Requires Node.js 20 or newer.
 
 ```bash
 npm ci
+npx expo install @expo/metro-runtime
 npm run web
 ```
 
-## Build for the web
+## Build and validate
 
 ```bash
+npm ci
+npx expo install @expo/metro-runtime
+npm run typecheck
 npm run export:web
 ```
 
-The static website is written to `dist/`.
-
-## GitHub Pages deployment
-
-Every push to `main` runs the GitHub Actions workflow in `.github/workflows/deploy-pages.yml`.
-It installs the locked dependencies, exports the Expo web app, and deploys `dist/` to GitHub Pages.
-
-In the repository settings, open **Pages** and set **Build and deployment → Source** to **GitHub Actions**.
-
-The project uses the repository subpath as Expo's `experiments.baseUrl`, so static assets resolve correctly at:
-
-https://arkansasio.github.io/yggdrasil-chronicles-version1-5-copy-1750910728785/
+The static website is written to `dist/`. Test it locally with a static HTTP server before publishing.
 
 ## Native builds
 
-The existing Expo Android and iOS scripts remain available. GitHub Pages hosts only the web export; native app builds still require their respective build environments.
+The existing Android and iOS scripts remain available. GitHub Pages hosts only the web export; native builds require their respective build environments.
