@@ -19,6 +19,7 @@ import { toast } from 'sonner-native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../App';
 import { useGameContext } from '../context/GameContext';
+import { GAME_BUILD } from '../systems/gameVersion';
 
 // Import game types
 import {
@@ -544,7 +545,7 @@ export default function HomeScreen() {
         <View style={styles.header}>
           <Text style={styles.title}>YGGDRASIL CHRONICLES</Text>
           <Text style={styles.subtitle}>THE SHATTERED REALMS</Text>
-          <Text style={styles.subtitle}>Version 1.5.0</Text>
+          <Text style={styles.subtitle}>Version {GAME_BUILD.version}</Text>
 
           
           {/* Character summary bar */}
@@ -714,7 +715,7 @@ export default function HomeScreen() {
           <View style={styles.serverInfo}>
             <View style={styles.serverStatusIndicator} />
             <Text style={styles.serverText}>
-              {SERVER_STATUS.name} • {SERVER_STATUS.playersOnline} Online
+              {SERVER_STATUS.name} • Local Save
             </Text>
           </View>
           
