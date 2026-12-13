@@ -70,7 +70,15 @@ const MAIN_MENUS = [
       { id: 'WorldFactions', title: 'Faction Standings', icon: 'flag', level: 10 },
     ]
   },
-  {\n    id: 'frontier',\n    title: 'FRONTIER SYSTEMS',\n    icon: 'planet',\n    submenus: [\n      { id: 'TitanSystems', title: 'Patrol, Memories & Bounties', icon: 'compass', level: 1 },\n    ]\n  },\n  {
+  {
+    id: 'frontier',
+    title: 'FRONTIER SYSTEMS',
+    icon: 'planet',
+    submenus: [
+      { id: 'TitanSystems', title: 'Patrol, Memories & Bounties', icon: 'compass', level: 1 },
+    ]
+  },
+  {
     id: 'combat',
     title: 'COMBAT',
     icon: 'flame',
