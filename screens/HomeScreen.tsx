@@ -75,6 +75,7 @@ const MAIN_MENUS = [
     title: 'COMBAT',
     icon: 'flame',
     submenus: [
+      { id: 'AutoBattle', title: 'Auto Battle Expedition', icon: 'game-controller', level: 1 },
       { id: 'CombatBattles', title: 'Active Battles', icon: 'skull', level: 1 },
       { id: 'CombatTactics', title: 'Battle Tactics', icon: 'options', level: 5 },
       { id: 'CombatFormations', title: 'Unit Formations', icon: 'grid', level: 10 },
@@ -291,7 +292,7 @@ export default function HomeScreen() {
         try {
           // Check if the screen exists in the navigation stack
           const availableScreens = [
-            'Home', 'CharacterStats', 'CharacterBuild', 'CharacterEquipment', 'CharacterSkills',
+            'Home', 'AutoBattle', 'CharacterStats', 'CharacterBuild', 'CharacterEquipment', 'CharacterSkills',
             'CharacterInventory', 'ArmoryCodex', 'ArmoryWorkshop', 'RelicMastery', 'EncounterRewards', 'EndgameSystems', 'CharacterStatus', 'CharacterLeveling',
             'CharacterClasses', 'CharacterRaces', 'CharacterSubclasses',
             'CharacterCustomization', 'CharacterLoadouts', 'LegacySystems', 'CombatArena', 'GameModes', 'DungeonExpedition', 'RaidProgression'
