@@ -221,7 +221,6 @@ export default function HomeScreen() {
   const [showCharacterSheet, setShowCharacterSheet] = useState(false);
   const [showDifficultyModal, setShowDifficultyModal] = useState(false);
   const [showTooltip, setShowTooltip] = useState<string | null>(null);
-  const [autoSaveEnabled, setAutoSaveEnabled] = useState(true);
 
   const navigation = useNavigation<NavigationProp>();
   const gameContext = useGameContext();
@@ -235,6 +234,8 @@ export default function HomeScreen() {
     activeRegion = null,
     activeQuests = [],
     saveGame = async () => {},
+    autoSaveEnabled = true,
+    setAutoSaveEnabled = () => {},
     isLoading: contextLoading = false,
     gameMessage = null
   } = gameContext || {};
@@ -248,17 +249,6 @@ export default function HomeScreen() {
     );
   }
 
-  // Simulate auto-save
-  useEffect(() => {
-    if (autoSaveEnabled) {
-      const interval = setInterval(() => {
-        toast.success('Game auto-saved');
-      }, 300000); // Auto-save every 5 minutes
-      
-      return () => clearInterval(interval);
-    }
-  }, [autoSaveEnabled]);
-  
   // Handle menu expansion/collapse
   const handleMenuPress = (menuId: string) => {
     if (activeMenu === menuId) {
