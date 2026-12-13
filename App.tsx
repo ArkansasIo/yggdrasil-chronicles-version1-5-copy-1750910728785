@@ -8,6 +8,7 @@ import ErrorBoundary from './components/ErrorBoundary';
 
 // Import existing screens
 import HomeScreen from "./screens/HomeScreen"
+import AutoBattleScreen from "./screens/AutoBattleScreen"
 import LegacySystemsScreen from "./screens/LegacySystemsScreen"
 import CombatArenaScreen from "./screens/CombatArenaScreen"
 import GameModesScreen from "./screens/GameModesScreen"
@@ -119,6 +120,7 @@ import {
 // Define the navigation types
 export type RootStackParamList = {
   Home: undefined;
+  AutoBattle: undefined;
   LegacySystems: undefined;
   CombatArena: undefined;
   GameModes: undefined;
@@ -226,6 +228,7 @@ function RootStack() {
       headerShown: false
     }}>
       <Stack.Screen name="Home" component={HomeScreen} />
+      <Stack.Screen name="AutoBattle" component={AutoBattleScreen} />
       <Stack.Screen name="LegacySystems" component={LegacySystemsScreen} />
       <Stack.Screen name="CombatArena" component={CombatArenaScreen} />
       <Stack.Screen name="GameModes" component={GameModesScreen} />
