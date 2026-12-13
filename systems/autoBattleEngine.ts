@@ -42,7 +42,7 @@ export function battleStep(input:BattleState):BattleState {
  const enemies=s.enemies.map(x=>({...x}));
  let log:string[]=[];
  const formationMod=s.formation==='assault'?1.22:s.formation==='guardian'?0.88:1;
- const ordered=[...party.filter(x=>x.hp>0).map(x=>({kind:'party' as const,speed:x.speed,id:x.id})),...enemies.filter(x=>x.hp>0).map((x,i)=>({kind:'enemy' as const,speed:6+x.level%5,id:String(i)}))].sort((a,b)=>b.speed-a.speed);
+ const ordered=[...party.filter(x=>x.hp>0).map(x=>({kind:'party' as const,speed:x.speed,id:x.id})),...enemies.map((x,i)=>x.hp>0?({kind:'enemy' as const,speed:6+x.level%5,id:String(i)}):null).filter((x):x is {kind:'enemy';speed:number;id:string}=>x!==null)].sort((a,b)=>b.speed-a.speed);
  for(const actor of ordered){
   if(!party.some(x=>x.hp>0)||!enemies.some(x=>x.hp>0))break;
   if(actor.kind==='party'){
