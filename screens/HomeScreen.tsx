@@ -70,7 +70,7 @@ const MAIN_MENUS = [
       { id: 'WorldFactions', title: 'Faction Standings', icon: 'flag', level: 10 },
     ]
   },
-  {
+  {\n    id: 'frontier',\n    title: 'FRONTIER SYSTEMS',\n    icon: 'planet',\n    submenus: [\n      { id: 'TitanSystems', title: 'Patrol, Memories & Bounties', icon: 'compass', level: 1 },\n    ]\n  },\n  {
     id: 'combat',
     title: 'COMBAT',
     icon: 'flame',
@@ -292,7 +292,7 @@ export default function HomeScreen() {
         try {
           // Check if the screen exists in the navigation stack
           const availableScreens = [
-            'Home', 'AutoBattle', 'CharacterStats', 'CharacterBuild', 'CharacterEquipment', 'CharacterSkills',
+            'Home', 'TitanSystems', 'AutoBattle', 'CharacterStats', 'CharacterBuild', 'CharacterEquipment', 'CharacterSkills',
             'CharacterInventory', 'ArmoryCodex', 'ArmoryWorkshop', 'RelicMastery', 'EncounterRewards', 'EndgameSystems', 'CharacterStatus', 'CharacterLeveling',
             'CharacterClasses', 'CharacterRaces', 'CharacterSubclasses',
             'CharacterCustomization', 'CharacterLoadouts', 'LegacySystems', 'CombatArena', 'GameModes', 'DungeonExpedition', 'RaidProgression'
